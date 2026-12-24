@@ -10,12 +10,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import update_coordinator as _uc
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-try:
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
-except ImportError:  # pragma: no cover - fallback for HA < 2026.12
-    UpdateFailedUnreachable = UpdateFailed
+_UPDATE_FAILED_UNREACHABLE: type[UpdateFailed] = getattr(
+    _uc, "UpdateFailedUnreachable", UpdateFailed
+)
 
 from .api import InfisicalApiClient
 from .const import (
@@ -395,7 +395,7 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         except InvalidAuth as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except CannotConnect as err:
-            raise UpdateFailedUnreachable(str(err)) from err
+            raise _UPDATE_FAILED_UNREACHABLE(str(err)) from err
         except InfisicalError as err:
             raise UpdateFailed(str(err)) from err
 
