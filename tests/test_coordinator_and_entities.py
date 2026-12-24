@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import yaml
+from homeassistant import config_entries as ha_ce
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from infisical_sdk import APIError
 from requests.exceptions import ConnectionError as RequestsConnectionError
@@ -54,6 +55,7 @@ def _make_entry(**options):
         CONF_SECRET_PATH: "/homeassistant",
     }
     entry.options = dict(options)
+    entry.state = ha_ce.ConfigEntryState.SETUP_IN_PROGRESS
     return entry
 
 

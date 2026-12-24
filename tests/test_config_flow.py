@@ -55,6 +55,7 @@ def _base_user_input(**overrides):
 async def test_config_flow_user_success(fake_hass):
     flow = InfisicalConfigFlow()
     flow.hass = fake_hass
+    flow.context = {}
     form = await flow.async_step_user(None)
     assert form["type"] == "form"
 
@@ -71,6 +72,7 @@ async def test_config_flow_user_success(fake_hass):
 async def test_config_flow_errors_and_token_mode(fake_hass):
     flow = InfisicalConfigFlow()
     flow.hass = fake_hass
+    flow.context = {}
 
     res = await flow.async_step_user(_base_user_input(client_secret=""))
     assert res["errors"]["base"] == "missing_credentials"
@@ -114,7 +116,15 @@ async def test_reauth_flow(fake_hass):
     )
     flow = InfisicalConfigFlow()
     flow.hass = fake_hass
+    flow.context = {"source": "reauth", "entry_id": entry.entry_id}
     flow._get_reauth_entry = lambda: entry  # type: ignore[method-assign]
+    flow.async_update_reload_and_abort = lambda e, data=None, **kw: (  # type: ignore[method-assign]
+        fake_hass.config_entries.async_update_entry(e, data=data)
+        or {"type": "abort", "reason": "reauth_successful", "data": data}
+    )
+    entry.unique_id = None
+    entry.subentries = {}
+    fake_hass.config_entries.add(entry)
 
     form = await flow.async_step_reauth(entry.data)
     assert form["step_id"] == "reauth_confirm"

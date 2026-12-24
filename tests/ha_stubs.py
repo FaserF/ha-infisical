@@ -160,7 +160,12 @@ def _install_ha_stubs_if_missing() -> None:
         def async_create_entry(self, **kwargs: Any) -> dict[str, Any]:
             return {"type": "create_entry", **kwargs}
 
+    class ConfigEntryState:
+        SETUP_IN_PROGRESS = "setup_in_progress"
+        LOADED = "loaded"
+
     ha_ce.ConfigEntry = ConfigEntry
+    ha_ce.ConfigEntryState = ConfigEntryState
     ha_ce.ConfigFlow = ConfigFlow
     ha_ce.ConfigFlowResult = dict
     ha_ce.OptionsFlow = OptionsFlow

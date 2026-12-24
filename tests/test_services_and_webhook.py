@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import yaml
+from homeassistant import config_entries as ha_ce
 from homeassistant.core import SupportsResponse
 
 from custom_components.infisical import async_setup_entry, async_unload_entry
@@ -54,6 +55,7 @@ def _entry(**options):
         CONF_SECRET_PATH: "/homeassistant",
     }
     entry.options = dict(options)
+    entry.state = ha_ce.ConfigEntryState.SETUP_IN_PROGRESS
     return entry
 
 

@@ -99,13 +99,15 @@ class FakeConfigEntries:
     def async_update_entry(
         self, entry: Any, *, data: Any = None, options: Any = None, **kwargs: Any
     ) -> None:
-        if data is not None:
+        if isinstance(data, dict):
             entry.data = dict(data)
-        if options is not None:
+        if isinstance(options, dict):
             entry.options = dict(options)
-        if "unique_id" in kwargs:
+        if "unique_id" in kwargs and (
+            kwargs["unique_id"] is None or isinstance(kwargs["unique_id"], str)
+        ):
             entry.unique_id = kwargs["unique_id"]
-        if "title" in kwargs:
+        if "title" in kwargs and isinstance(kwargs["title"], str):
             entry.title = kwargs["title"]
 
     async def async_reload(self, entry_id: str) -> bool:
