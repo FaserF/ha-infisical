@@ -1,0 +1,21 @@
+name: Deploy Docs
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: FaserF/repo-template/.github/workflows/reusable-pages.yml@v8
+    with:
+      config_path: .pages.yml

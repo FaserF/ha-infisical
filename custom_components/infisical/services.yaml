@@ -1,0 +1,236 @@
+get_secret:
+  name: Get secret
+  description: Retrieve a secret value from Infisical at runtime (response only, never stored in entity states or Recorder).
+  fields:
+    key:
+      name: Secret key
+      description: Name of the secret key in Infisical.
+      required: true
+      example: MQTT_PASSWORD
+      selector:
+        text:
+    secret_path:
+      name: Secret path
+      description: Optional folder path in Infisical (defaults to the configured secret path).
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug (defaults to the configured environment).
+      required: false
+      example: prod
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID when multiple entries exist.
+      required: false
+      selector:
+        text:
+
+list_keys:
+  name: List secret keys
+  description: List secret metadata (keys, versions, timestamps, paths) from Infisical without returning plaintext values.
+  fields:
+    secret_path:
+      name: Secret path
+      description: Optional folder path in Infisical.
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+set_secret:
+  name: Set secret
+  description: Create or update a secret in Infisical.
+  fields:
+    key:
+      name: Secret key
+      description: Name of the secret key to create or update.
+      required: true
+      example: MY_API_KEY
+      selector:
+        text:
+    value:
+      name: Secret value
+      description: Value to store in Infisical.
+      required: true
+      selector:
+        text:
+          type: password
+    secret_path:
+      name: Secret path
+      description: Optional folder path in Infisical.
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    comment:
+      name: Comment
+      description: Optional comment attached to the secret.
+      required: false
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+delete_secret:
+  name: Delete secret
+  description: Delete a secret from Infisical.
+  fields:
+    key:
+      name: Secret key
+      description: Name of the secret key to delete.
+      required: true
+      example: OLD_API_KEY
+      selector:
+        text:
+    secret_path:
+      name: Secret path
+      description: Optional folder path in Infisical.
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+sync_now:
+  name: Sync now
+  description: Synchronize Infisical secrets to secrets.yaml, mapped files, and mapped config entries immediately.
+  fields:
+    dry_run:
+      name: Dry run
+      description: Compute changes and drift without writing files or updating config entries.
+      required: false
+      default: false
+      selector:
+        boolean:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+import_secrets_yaml:
+  name: Import secrets.yaml
+  description: Bootstrap or push keys from local secrets.yaml into Infisical.
+  fields:
+    overwrite:
+      name: Overwrite existing
+      description: Overwrite existing keys in Infisical when local values differ.
+      required: false
+      default: false
+      selector:
+        boolean:
+    dry_run:
+      name: Dry run
+      description: Preview which keys would be created, updated, or skipped without modifying Infisical.
+      required: false
+      default: false
+      selector:
+        boolean:
+    secret_path:
+      name: Target secret path
+      description: Optional Infisical folder path (defaults to the configured secret path).
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+sync_file:
+  name: Sync secret to file
+  description: Write a single secret from Infisical to a validated relative path inside the Home Assistant config directory (0600 permissions + backup).
+  fields:
+    key:
+      name: Secret key
+      description: Secret key in Infisical containing the file contents.
+      required: true
+      example: SERVICE_ACCOUNT_JSON
+      selector:
+        text:
+    target_path:
+      name: Target relative path
+      description: File path relative to the Home Assistant config directory.
+      required: true
+      example: SERVICE_ACCOUNT.json
+      selector:
+        text:
+    secret_path:
+      name: Secret path
+      description: Optional Infisical folder path (defaults to the configured files secret path).
+      required: false
+      example: /homeassistant/files
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    dry_run:
+      name: Dry run
+      description: Check whether the file would change without writing to disk.
+      required: false
+      default: false
+      selector:
+        boolean:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:

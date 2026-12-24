@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Infisical verbinden",
+        "description": "Richte deine Infisical-Instanz (Cloud oder Self-Hosted) als Single Source of Truth für Home-Assistant-Secrets ein.",
+        "data": {
+          "host": "Infisical-URL",
+          "auth_method": "Authentifizierungsmethode",
+          "client_id": "Universal Auth Client ID",
+          "client_secret": "Universal Auth Client Secret",
+          "access_token": "Access / Service Token",
+          "project_id": "Projekt-ID",
+          "environment": "Environment-Slug",
+          "secret_path": "Secret-Ordnerpfad"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei Infisical anmelden",
+        "description": "Aktualisiere die Zugangsdaten für {host}.",
+        "data": {
+          "auth_method": "Authentifizierungsmethode",
+          "client_id": "Universal Auth Client ID",
+          "client_secret": "Universal Auth Client Secret",
+          "access_token": "Access / Service Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Infisical-Server fehlgeschlagen.",
+      "invalid_auth": "Ungültige Zugangsdaten oder unzureichende Berechtigungen.",
+      "missing_credentials": "Bitte gib Zugangsdaten für die gewählte Authentifizierungsmethode an.",
+      "invalid_json": "Ungültiges JSON-Format.",
+      "unknown": "Unerwarteter Fehler aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Dieses Infisical-Projekt mit Environment und Pfad ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Authentifizierung bei Infisical erfolgreich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Infisical Sync-Optionen",
+        "description": "Konfiguriere Polling, Datei-/Entry-Mappings, Reload-Verhalten, Backups und den optionalen Webhook.",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "auto_sync": "Automatischen Sync aktivieren",
+          "sync_secrets_yaml": "secrets.yaml synchronisieren",
+          "preserve_unmanaged": "Nicht verwaltete lokale Keys in secrets.yaml behalten",
+          "files_secret_path": "Infisical-Ordnerpfad für Secret-Dateien",
+          "file_mappings": "Datei-Mappings (JSON-Objekt: secret_key -> relativer_pfad)",
+          "config_entry_mappings": "Config-Entry-Mappings (JSON-Liste)",
+          "auto_reload_yaml": "Sichere YAML-Reloads nach Änderungen automatisch ausführen",
+          "auto_restart_core": "Home Assistant Core bei restart-pflichtigen Keys automatisch neu starten",
+          "webhook_enabled": "Webhook-Endpunkt für Sofort-Sync aktivieren",
+          "webhook_id": "Webhook-ID",
+          "webhook_secret": "Webhook-HMAC-Secret (optional)",
+          "backup_retention": "Anzahl aufzubewahrender Backups"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Bitte gib gültiges JSON im erwarteten Format ein.",
+      "invalid_mapping": "Mapping-Format ist ungültig."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "secrets_count": { "name": "Secrets-Anzahl" },
+      "synced_keys_count": { "name": "Synchronisierte Keys" },
+      "drifted_keys_count": { "name": "Abweichende Keys" },
+      "managed_files_count": { "name": "Verwaltete Dateien" },
+      "managed_entries_count": { "name": "Verwaltete Config Entries" },
+      "folders_count": { "name": "Ordner-Anzahl" },
+      "last_sync": { "name": "Letzter Sync" },
+      "last_sync_status": {
+        "name": "Sync-Status",
+        "state": {
+          "ok": "OK",
+          "drift": "Drift erkannt",
+          "error": "Fehler",
+          "restart_required": "Neustart erforderlich"
+        }
+      },
+      "api_latency": { "name": "API-Latenz" },
+      "webhook_events_count": { "name": "Webhook-Events" }
+    },
+    "binary_sensor": {
+      "connected": { "name": "Verbunden" },
+      "in_sync": { "name": "Synchron" },
+      "drift_detected": { "name": "Drift erkannt" },
+      "restart_required": { "name": "Neustart erforderlich" },
+      "webhook_active": { "name": "Webhook aktiv" }
+    },
+    "button": {
+      "sync_now": { "name": "Jetzt synchronisieren" },
+      "check_drift": { "name": "Drift prüfen" },
+      "reload_yaml": { "name": "Sicheres YAML neu laden" }
+    },
+    "switch": {
+      "auto_sync_enabled": { "name": "Auto-Sync" }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Home-Assistant-Neustart nach Infisical-Sync erforderlich",
+      "description": "Folgende Secrets in secrets.yaml wurden geändert und erfordern in der Regel einen Core-Neustart: {keys}."
+    },
+    "drift_detected": {
+      "title": "Abweichung zwischen Infisical und secrets.yaml erkannt",
+      "description": "{count} Key(s) unterscheiden sich zwischen Infisical und der lokalen secrets.yaml: {keys}. Aktiviere Auto-Sync oder führe infisical.sync_now aus."
+    },
+    "sync_error": {
+      "title": "Infisical-Secret-Sync fehlgeschlagen",
+      "description": "Synchronisation fehlgeschlagen: {error}. Prüfe Mappings, Berechtigungen und Logs."
+    }
+  }
+}

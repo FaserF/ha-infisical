@@ -1,0 +1,10 @@
+eco: ha
+branch: main
+type: ha-integration
+site:
+  title: Oracle Cloud Infrastructure
+features:
+  search: true
+  edit_link: true
+  last_updated: true
+  github_alerts: true

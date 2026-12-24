@@ -1,0 +1,31 @@
+{
+  "domain": "infisical",
+  "name": "Infisical",
+  "categories": [
+    "computers_network.cloud_developer_tools",
+    "computers_network.monitoring"
+  ],
+  "codeowners": [
+    "@FaserF"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "webhook"
+  ],
+  "documentation": "https://faserf.github.io/ha-infisical/",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/FaserF/ha-infisical/issues",
+  "loggers": [
+    "infisical",
+    "infisical_sdk"
+  ],
+  "quality_scale": "gold",
+  "requirements": [
+    "infisicalsdk==1.4.1"
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Infisical",
+        "description": "Configure your Infisical instance (Cloud or Self-Hosted) as Home Assistant's Single Source of Truth for secrets.",
+        "data": {
+          "host": "Infisical URL",
+          "auth_method": "Authentication method",
+          "client_id": "Universal Auth Client ID",
+          "client_secret": "Universal Auth Client Secret",
+          "access_token": "Access / Service Token",
+          "project_id": "Project ID",
+          "environment": "Environment slug",
+          "secret_path": "Secret folder path"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate with Infisical",
+        "description": "Update your credentials for {host}.",
+        "data": {
+          "auth_method": "Authentication method",
+          "client_id": "Universal Auth Client ID",
+          "client_secret": "Universal Auth Client Secret",
+          "access_token": "Access / Service Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the Infisical server.",
+      "invalid_auth": "Invalid authentication credentials or insufficient permissions.",
+      "missing_credentials": "Please provide credentials matching the selected authentication method.",
+      "invalid_json": "Invalid JSON format.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Infisical project, environment, and path is already configured.",
+      "reauth_successful": "Re-authentication with Infisical succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Infisical Sync Options",
+        "description": "Configure polling, file/entry mappings, reload behavior, backups, and optional webhook.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "auto_sync": "Enable automatic sync",
+          "sync_secrets_yaml": "Sync secrets.yaml",
+          "preserve_unmanaged": "Preserve unmanaged local keys in secrets.yaml",
+          "files_secret_path": "Infisical folder path for secret files",
+          "file_mappings": "File mappings (JSON object: secret_key -> relative_path)",
+          "config_entry_mappings": "Config entry mappings (JSON list)",
+          "auto_reload_yaml": "Automatically run safe YAML reloads after changes",
+          "auto_restart_core": "Automatically restart Home Assistant Core on restart-required keys",
+          "webhook_enabled": "Enable webhook endpoint for instant sync",
+          "webhook_id": "Webhook ID",
+          "webhook_secret": "Webhook HMAC secret (optional)",
+          "backup_retention": "Backup retention count"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Please enter valid JSON matching the expected type.",
+      "invalid_mapping": "Mapping format is invalid."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "secrets_count": { "name": "Secrets count" },
+      "synced_keys_count": { "name": "Synced keys" },
+      "drifted_keys_count": { "name": "Drifted keys" },
+      "managed_files_count": { "name": "Managed files" },
+      "managed_entries_count": { "name": "Managed config entries" },
+      "folders_count": { "name": "Folders count" },
+      "last_sync": { "name": "Last sync" },
+      "last_sync_status": {
+        "name": "Sync status",
+        "state": {
+          "ok": "OK",
+          "drift": "Drift detected",
+          "error": "Error",
+          "restart_required": "Restart required"
+        }
+      },
+      "api_latency": { "name": "API latency" },
+      "webhook_events_count": { "name": "Webhook events" }
+    },
+    "binary_sensor": {
+      "connected": { "name": "Connected" },
+      "in_sync": { "name": "In sync" },
+      "drift_detected": { "name": "Drift detected" },
+      "restart_required": { "name": "Restart required" },
+      "webhook_active": { "name": "Webhook active" }
+    },
+    "button": {
+      "sync_now": { "name": "Sync now" },
+      "check_drift": { "name": "Check drift" },
+      "reload_yaml": { "name": "Reload safe YAML" }
+    },
+    "switch": {
+      "auto_sync_enabled": { "name": "Auto sync" }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Home Assistant restart required after Infisical sync",
+      "description": "The following secrets changed in secrets.yaml and generally require a Home Assistant Core restart to take effect: {keys}."
+    },
+    "drift_detected": {
+      "title": "Secret drift detected between Infisical and secrets.yaml",
+      "description": "{count} key(s) differ between Infisical and local secrets.yaml: {keys}. Enable auto-sync or call infisical.sync_now to reconcile."
+    },
+    "sync_error": {
+      "title": "Infisical secret sync failed",
+      "description": "Synchronization failed: {error}. Check your mappings, permissions, and Home Assistant logs."
+    }
+  }
+}

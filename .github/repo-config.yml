@@ -1,0 +1,19 @@
+type: ha-integration
+profile: full
+readme:
+  managed: true
+  title: Infisical
+  tagline: Single Source of Truth secret sync and runtime access for Home Assistant
+    via Infisical.
+  quick_links: true
+pages:
+  enabled: true
+frontend:
+  enabled: false
+  mode: ha-panel
+issue_templates:
+  enabled: true
+renovate:
+  enabled: true
+ha_integration:
+  domain: infisical
