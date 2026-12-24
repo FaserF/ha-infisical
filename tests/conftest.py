@@ -77,6 +77,10 @@ class FakeConfigEntries:
         self.reloaded: list[str] = []
         self.forwarded: list[tuple[str, Any]] = []
         self.unloaded: list[str] = []
+        self.flow = types.SimpleNamespace(
+            async_progress_by_handler=lambda *a, **kw: [],
+            _async_progress_by_handler=lambda *a, **kw: [],
+        )
 
     def add(self, entry: Any) -> None:
         self._entries[entry.entry_id] = entry
@@ -84,22 +88,32 @@ class FakeConfigEntries:
     def async_get_entry(self, entry_id: str) -> Any:
         return self._entries.get(entry_id)
 
+    def async_get_known_entry(self, entry_id: str) -> Any:
+        return self._entries[entry_id]
+
     def async_entries(self, domain: str | None = None) -> list[Any]:
         if domain is None:
             return list(self._entries.values())
         return [e for e in self._entries.values() if e.domain == domain]
 
     def async_update_entry(
-        self, entry: Any, *, data: Any = None, options: Any = None
+        self, entry: Any, *, data: Any = None, options: Any = None, **kwargs: Any
     ) -> None:
         if data is not None:
             entry.data = dict(data)
         if options is not None:
             entry.options = dict(options)
+        if "unique_id" in kwargs:
+            entry.unique_id = kwargs["unique_id"]
+        if "title" in kwargs:
+            entry.title = kwargs["title"]
 
     async def async_reload(self, entry_id: str) -> bool:
         self.reloaded.append(entry_id)
         return True
+
+    def async_schedule_reload(self, entry_id: str) -> None:
+        self.reloaded.append(entry_id)
 
     async def async_forward_entry_setups(self, entry: Any, platforms: Any) -> None:
         self.forwarded.append((entry.entry_id, list(platforms)))
@@ -129,6 +143,9 @@ class FakeHass:
 
     async def async_add_executor_job(self, target: Any, *args: Any) -> Any:
         return await asyncio.to_thread(target, *args)
+
+    def async_create_task(self, coro: Any, *args: Any, **kwargs: Any) -> Any:
+        return asyncio.create_task(coro)
 
 
 class FakeSecret:
@@ -281,11 +298,38 @@ class FakeInfisicalSDKClient:
 
 
 @pytest.fixture
-def fake_hass(tmp_path: Path) -> FakeHass:
+def fake_hass(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeHass:
     """Return a FakeHass pointing at an isolated temp config dir."""
     config_dir = tmp_path / "config"
     config_dir.mkdir()
-    return FakeHass(config=FakeConfig(config_dir=str(config_dir)))
+    hass = FakeHass(config=FakeConfig(config_dir=str(config_dir)))
+    import custom_components.infisical.coordinator as coord_mod
+
+    monkeypatch.setattr(
+        coord_mod.ir,
+        "async_create_issue",
+        lambda h, domain, issue_id, **kw: h.issues.__setitem__((domain, issue_id), kw),
+    )
+    monkeypatch.setattr(
+        coord_mod.ir,
+        "async_delete_issue",
+        lambda h, domain, issue_id: h.issues.pop((domain, issue_id), None),
+    )
+    import custom_components.infisical.webhook as wh_mod
+
+    monkeypatch.setattr(
+        wh_mod.webhook,
+        "async_register",
+        lambda h, domain, name, webhook_id, handler: h.webhooks.__setitem__(
+            webhook_id, handler
+        ),
+    )
+    monkeypatch.setattr(
+        wh_mod.webhook,
+        "async_unregister",
+        lambda h, webhook_id: h.webhooks.pop(webhook_id, None),
+    )
+    return hass
 
 
 @pytest.fixture

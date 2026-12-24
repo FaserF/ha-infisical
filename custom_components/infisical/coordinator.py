@@ -98,6 +98,7 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
             _LOGGER,
             name=f"{DOMAIN}_{entry.entry_id}",
             update_interval=timedelta(seconds=max(interval, 30)),
+            config_entry=entry,
         )
 
     @property

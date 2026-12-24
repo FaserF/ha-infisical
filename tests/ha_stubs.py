@@ -177,7 +177,12 @@ def _install_ha_stubs_if_missing() -> None:
             return cls
 
         def __init__(
-            self, hass: Any, logger: Any, name: str, update_interval: Any = None
+            self,
+            hass: Any,
+            logger: Any,
+            name: str,
+            update_interval: Any = None,
+            config_entry: Any = None,
         ) -> None:
             self.hass = hass
             self.logger = logger
