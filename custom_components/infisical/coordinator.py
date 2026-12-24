@@ -13,10 +13,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import update_coordinator as _uc
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-_UPDATE_FAILED_UNREACHABLE: type[UpdateFailed] = getattr(
-    _uc, "UpdateFailedUnreachable", UpdateFailed
-)
-
 from .api import InfisicalApiClient
 from .const import (
     CONF_AUTO_RELOAD_YAML,
@@ -73,6 +69,9 @@ __all__ = [
 ]
 
 _LOGGER = logging.getLogger(__name__)
+_UPDATE_FAILED_UNREACHABLE: type[UpdateFailed] = getattr(
+    _uc, "UpdateFailedUnreachable", UpdateFailed
+)
 
 
 class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorData]):
