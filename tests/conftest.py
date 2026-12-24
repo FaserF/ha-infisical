@@ -91,6 +91,11 @@ class FakeConfigEntries:
     def async_get_known_entry(self, entry_id: str) -> Any:
         return self._entries[entry_id]
 
+    def async_entry_for_domain_unique_id(
+        self, domain: str, unique_id: str
+    ) -> Any | None:
+        return None
+
     def async_entries(self, domain: str | None = None) -> list[Any]:
         if domain is None:
             return list(self._entries.values())
@@ -148,6 +153,10 @@ class FakeHass:
 
     def async_create_task(self, coro: Any, *args: Any, **kwargs: Any) -> Any:
         return asyncio.create_task(coro)
+
+    @property
+    def loop(self) -> asyncio.AbstractEventLoop:
+        return asyncio.get_running_loop()
 
 
 class FakeSecret:

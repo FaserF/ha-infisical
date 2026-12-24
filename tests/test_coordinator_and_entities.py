@@ -99,6 +99,8 @@ async def test_coordinator_sync_entities_and_no_secret_leakage(fake_hass, fake_s
 
     # Verify switch toggles auto_sync
     sw = InfisicalAutoSyncSwitch(coord, entry)
+    sw.hass = fake_hass
+    sw.async_write_ha_state = lambda: None  # type: ignore[method-assign]
     assert sw.is_on is True
     await sw.async_turn_off()
     assert sw.is_on is False
