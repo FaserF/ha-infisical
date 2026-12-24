@@ -5,10 +5,9 @@ from __future__ import annotations
 import hashlib
 import hmac
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import yaml
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import SupportsResponse
 
 from custom_components.infisical import async_setup_entry, async_unload_entry
@@ -42,20 +41,20 @@ from custom_components.infisical.webhook import (
 
 
 def _entry(**options):
-    return ConfigEntry(
-        entry_id="e1",
-        domain=DOMAIN,
-        title="Infisical (prod:/homeassistant)",
-        data={
-            CONF_HOST: "https://infisical.example.com",
-            CONF_AUTH_METHOD: AUTH_METHOD_TOKEN,
-            CONF_ACCESS_TOKEN: "tok",
-            CONF_PROJECT_ID: "proj-1",
-            CONF_ENVIRONMENT: "prod",
-            CONF_SECRET_PATH: "/homeassistant",
-        },
-        options=options,
-    )
+    entry = MagicMock()
+    entry.entry_id = "e1"
+    entry.domain = DOMAIN
+    entry.title = "Infisical (prod:/homeassistant)"
+    entry.data = {
+        CONF_HOST: "https://infisical.example.com",
+        CONF_AUTH_METHOD: AUTH_METHOD_TOKEN,
+        CONF_ACCESS_TOKEN: "tok",
+        CONF_PROJECT_ID: "proj-1",
+        CONF_ENVIRONMENT: "prod",
+        CONF_SECRET_PATH: "/homeassistant",
+    }
+    entry.options = dict(options)
+    return entry
 
 
 async def test_setup_services_and_unload(fake_hass, fake_sdk):

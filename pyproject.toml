@@ -7,6 +7,9 @@ authors = [
 ]
 readme = "README.md"
 requires-python = ">=3.13"
+dependencies = [
+    "infisicalsdk==1.4.1",
+]
 
 [tool.ruff]
 extend = ".github/faserf/ruff.toml"

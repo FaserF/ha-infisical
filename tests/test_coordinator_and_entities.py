@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 import yaml
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
 from infisical_sdk import APIError
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
@@ -34,25 +33,28 @@ from custom_components.infisical.const import (
     STATUS_OK,
     STATUS_RESTART_REQUIRED,
 )
-from custom_components.infisical.coordinator import InfisicalDataUpdateCoordinator
+from custom_components.infisical.coordinator import (
+    _UPDATE_FAILED_UNREACHABLE,
+    InfisicalDataUpdateCoordinator,
+)
 from custom_components.infisical.sensor import SENSORS, InfisicalSensorEntity
 from custom_components.infisical.switch import InfisicalAutoSyncSwitch
 
 
 def _make_entry(**options):
-    return ConfigEntry(
-        entry_id="entry_test",
-        domain=DOMAIN,
-        title="Infisical (prod:/homeassistant)",
-        data={
-            CONF_HOST: "https://infisical.example.com",
-            CONF_AUTH_METHOD: AUTH_METHOD_TOKEN,
-            CONF_PROJECT_ID: "proj-1",
-            CONF_ENVIRONMENT: "prod",
-            CONF_SECRET_PATH: "/homeassistant",
-        },
-        options=options,
-    )
+    entry = MagicMock()
+    entry.entry_id = "entry_test"
+    entry.domain = DOMAIN
+    entry.title = "Infisical (prod:/homeassistant)"
+    entry.data = {
+        CONF_HOST: "https://infisical.example.com",
+        CONF_AUTH_METHOD: AUTH_METHOD_TOKEN,
+        CONF_PROJECT_ID: "proj-1",
+        CONF_ENVIRONMENT: "prod",
+        CONF_SECRET_PATH: "/homeassistant",
+    }
+    entry.options = dict(options)
+    return entry
 
 
 async def test_coordinator_sync_entities_and_no_secret_leakage(fake_hass, fake_sdk):
@@ -136,7 +138,7 @@ async def test_coordinator_error_translation(fake_hass, fake_sdk):
     coord = InfisicalDataUpdateCoordinator(fake_hass, entry, api)
 
     fake_sdk.fail_next_list = RequestsConnectionError("network down")
-    with pytest.raises(UpdateFailedUnreachable):
+    with pytest.raises(_UPDATE_FAILED_UNREACHABLE):
         await coord._async_update_data()
 
     fake_sdk.fail_next_list = APIError("Unauthorized", 401, {"statusCode": 401})

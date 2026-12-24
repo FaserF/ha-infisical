@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, patch
-
-from homeassistant.config_entries import ConfigEntry
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components.infisical.config_flow import (
     InfisicalConfigFlow,
@@ -97,8 +95,18 @@ async def test_config_flow_errors_and_token_mode(fake_hass):
     assert res["errors"]["base"] == "invalid_auth"
 
 
+def _make_entry(**kwargs):
+    entry = MagicMock()
+    entry.entry_id = kwargs.get("entry_id", "e1")
+    entry.domain = kwargs.get("domain", DOMAIN)
+    entry.title = kwargs.get("title", "Infisical")
+    entry.data = dict(kwargs.get("data", {}))
+    entry.options = dict(kwargs.get("options", {}))
+    return entry
+
+
 async def test_reauth_flow(fake_hass):
-    entry = ConfigEntry(
+    entry = _make_entry(
         entry_id="e1",
         domain=DOMAIN,
         title="Infisical",
@@ -106,7 +114,7 @@ async def test_reauth_flow(fake_hass):
     )
     flow = InfisicalConfigFlow()
     flow.hass = fake_hass
-    flow._reauth_entry = entry
+    flow._get_reauth_entry = lambda: entry  # type: ignore[method-assign]
 
     form = await flow.async_step_reauth(entry.data)
     assert form["step_id"] == "reauth_confirm"
@@ -129,9 +137,16 @@ async def test_reauth_flow(fake_hass):
 
 
 async def test_options_flow_validation_and_webhook_id_generation(fake_hass):
-    entry = ConfigEntry(entry_id="e1", domain=DOMAIN, data=_base_user_input())
+    entry = _make_entry(entry_id="e1", domain=DOMAIN, data=_base_user_input())
+    fake_hass.config_entries.add(entry)
     opt = InfisicalOptionsFlow()
-    opt.config_entry = entry
+    opt.hass = fake_hass
+    opt.handler = entry.entry_id  # type: ignore[attr-defined]
+    opt._config_entry = entry  # type: ignore[attr-defined]
+    try:
+        opt.config_entry = entry
+    except AttributeError:
+        pass
 
     form = await opt.async_step_init(None)
     assert form["type"] == "form"

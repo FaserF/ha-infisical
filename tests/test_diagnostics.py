@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
+from unittest.mock import MagicMock
 
 from custom_components.infisical.const import (
     AUTH_METHOD_UNIVERSAL,
@@ -25,24 +25,23 @@ from custom_components.infisical.models import InfisicalCoordinatorData
 
 
 async def test_diagnostics_redacts_all_sensitive_fields(fake_hass):
-    entry = ConfigEntry(
-        entry_id="e1",
-        domain=DOMAIN,
-        title="Infisical",
-        data={
-            CONF_HOST: "https://infisical.example.com",
-            CONF_AUTH_METHOD: AUTH_METHOD_UNIVERSAL,
-            CONF_CLIENT_ID: "my-client-id-secret",
-            CONF_CLIENT_SECRET: "my-client-secret-value",
-            CONF_PROJECT_ID: "proj-1",
-            CONF_ENVIRONMENT: "prod",
-            CONF_SECRET_PATH: "/homeassistant",
-        },
-        options={
-            CONF_WEBHOOK_ID: "wh-secret-id",
-            CONF_WEBHOOK_SECRET: "wh-hmac-secret",
-        },
-    )
+    entry = MagicMock()
+    entry.entry_id = "e1"
+    entry.domain = DOMAIN
+    entry.title = "Infisical"
+    entry.data = {
+        CONF_HOST: "https://infisical.example.com",
+        CONF_AUTH_METHOD: AUTH_METHOD_UNIVERSAL,
+        CONF_CLIENT_ID: "my-client-id-secret",
+        CONF_CLIENT_SECRET: "my-client-secret-value",
+        CONF_PROJECT_ID: "proj-1",
+        CONF_ENVIRONMENT: "prod",
+        CONF_SECRET_PATH: "/homeassistant",
+    }
+    entry.options = {
+        CONF_WEBHOOK_ID: "wh-secret-id",
+        CONF_WEBHOOK_SECRET: "wh-hmac-secret",
+    }
 
     class _DummyCoord:
         data = InfisicalCoordinatorData(connected=True, secrets_count=3)

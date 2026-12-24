@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import stat
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 import yaml
-from homeassistant.config_entries import ConfigEntry
 
 from custom_components.infisical.api import InfisicalApiClient
 from custom_components.infisical.const import AUTH_METHOD_TOKEN
@@ -101,12 +101,11 @@ async def test_sync_secret_files_and_path_traversal_guard(fake_hass):
 
 
 async def test_sync_config_entries_uses_official_api(fake_hass):
-    other = ConfigEntry(
-        entry_id="mqtt_1",
-        domain="mqtt",
-        title="MQTT",
-        data={"password": "old", "host": "h"},
-    )
+    other = MagicMock()
+    other.entry_id = "mqtt_1"
+    other.domain = "mqtt"
+    other.title = "MQTT"
+    other.data = {"password": "old", "host": "h"}
     fake_hass.config_entries.add(other)
     changed = await async_sync_config_entries(
         fake_hass,
