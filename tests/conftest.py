@@ -154,6 +154,12 @@ class FakeHass:
     def async_create_task(self, coro: Any, *args: Any, **kwargs: Any) -> Any:
         return asyncio.create_task(coro)
 
+    def async_run_hass_job(self, hassjob: Any, *args: Any, **kwargs: Any) -> Any:
+        res = hassjob.target(*args)
+        if asyncio.iscoroutine(res):
+            return asyncio.create_task(res)
+        return None
+
     @property
     def loop(self) -> asyncio.AbstractEventLoop:
         return asyncio.get_running_loop()

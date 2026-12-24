@@ -145,6 +145,11 @@ async def test_setup_services_and_unload(fake_hass, fake_sdk):
 
     # Webhook registered and cleaned up on unload
     assert "wh-123" in fake_hass.webhooks
+    coord = fake_hass.data[DOMAIN][entry.entry_id]
+    if hasattr(coord, "_debounced_refresh"):
+        coord._debounced_refresh.async_cancel()
+    if hasattr(coord, "async_shutdown"):
+        await coord.async_shutdown()
     assert await async_unload_entry(fake_hass, entry) is True
     assert "wh-123" not in fake_hass.webhooks
     assert not fake_hass.services.has_service(DOMAIN, SERVICE_GET_SECRET)
