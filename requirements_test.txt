@@ -1,3 +1,4 @@
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v11.1.0/faserf_ha_templates-11.1.0-py3-none-any.whl
 infisicalsdk==1.4.1
 PyYAML>=6.0
 voluptuous>=0.15
