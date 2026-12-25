@@ -67,13 +67,27 @@
   },
   "entity": {
     "sensor": {
-      "secrets_count": { "name": "Secrets-Anzahl" },
-      "synced_keys_count": { "name": "Synchronisierte Keys" },
-      "drifted_keys_count": { "name": "Abweichende Keys" },
-      "managed_files_count": { "name": "Verwaltete Dateien" },
-      "managed_entries_count": { "name": "Verwaltete Config Entries" },
-      "folders_count": { "name": "Ordner-Anzahl" },
-      "last_sync": { "name": "Letzter Sync" },
+      "secrets_count": {
+        "name": "Secrets-Anzahl"
+      },
+      "synced_keys_count": {
+        "name": "Synchronisierte Keys"
+      },
+      "drifted_keys_count": {
+        "name": "Abweichende Keys"
+      },
+      "managed_files_count": {
+        "name": "Verwaltete Dateien"
+      },
+      "managed_entries_count": {
+        "name": "Verwaltete Config Entries"
+      },
+      "folders_count": {
+        "name": "Ordner-Anzahl"
+      },
+      "last_sync": {
+        "name": "Letzter Sync"
+      },
       "last_sync_status": {
         "name": "Sync-Status",
         "state": {
@@ -83,29 +97,59 @@
           "restart_required": "Neustart erforderlich"
         }
       },
-      "api_latency": { "name": "API-Latenz" },
-      "webhook_events_count": { "name": "Webhook-Events" }
+      "api_latency": {
+        "name": "API-Latenz"
+      },
+      "webhook_events_count": {
+        "name": "Webhook-Events"
+      }
     },
     "binary_sensor": {
-      "connected": { "name": "Verbunden" },
-      "in_sync": { "name": "Synchron" },
-      "drift_detected": { "name": "Drift erkannt" },
-      "restart_required": { "name": "Neustart erforderlich" },
-      "webhook_active": { "name": "Webhook aktiv" }
+      "connected": {
+        "name": "Verbunden"
+      },
+      "in_sync": {
+        "name": "Synchron"
+      },
+      "drift_detected": {
+        "name": "Drift erkannt"
+      },
+      "restart_required": {
+        "name": "Neustart erforderlich"
+      },
+      "webhook_active": {
+        "name": "Webhook aktiv"
+      }
     },
     "button": {
-      "sync_now": { "name": "Jetzt synchronisieren" },
-      "check_drift": { "name": "Drift prüfen" },
-      "reload_yaml": { "name": "Sicheres YAML neu laden" }
+      "sync_now": {
+        "name": "Jetzt synchronisieren"
+      },
+      "check_drift": {
+        "name": "Drift prüfen"
+      },
+      "reload_yaml": {
+        "name": "Sicheres YAML neu laden"
+      }
     },
     "switch": {
-      "auto_sync_enabled": { "name": "Auto-Sync" }
+      "auto_sync_enabled": {
+        "name": "Auto-Sync"
+      }
     }
   },
   "issues": {
     "restart_required": {
       "title": "Home-Assistant-Neustart nach Infisical-Sync erforderlich",
-      "description": "Folgende Secrets in secrets.yaml wurden geändert und erfordern in der Regel einen Core-Neustart: {keys}."
+      "description": "Folgende Secrets in secrets.yaml wurden geändert und erfordern in der Regel einen Core-Neustart: {keys}.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
     },
     "drift_detected": {
       "title": "Abweichung zwischen Infisical und secrets.yaml erkannt",
