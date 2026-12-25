@@ -1,10 +1,37 @@
-# Infisical for Home Assistant
+<!-- readme:header-start -->
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-infisical" alt="Infisical Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+# Infisical
 
 <!-- ha-marketplace:exclude-start -->
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![CI](https://github.com/FaserF/ha-infisical/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-infisical/actions/workflows/ci.yml)
-[![Linter](https://github.com/FaserF/ha-infisical/actions/workflows/linter.yml/badge.svg)](https://github.com/FaserF/ha-infisical/actions/workflows/linter.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-infisical/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-infisical/actions/workflows/ci.yml)
+[![Last Commit](https://img.shields.io/github/last-commit/FaserF/ha-infisical?style=flat-square)](https://github.com/FaserF/ha-infisical/commits)
+[![License](https://img.shields.io/github/license/FaserF/ha-infisical.svg?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-infisical&category=integration)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=infisical)
+[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-infisical/)
+<!-- ha-marketplace:exclude-end -->
+
+Single Source of Truth secret sync and runtime access for Home Assistant via Infisical.
+
+## 🧭 Quick Links
+
+[📖 Docs](https://faserf.github.io/ha-infisical/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-infisical/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
+<!-- readme:header-end -->
+
+<!-- readme:docs-start -->
+## 📖 Website, Live Demo & Documentation
+
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-infisical/](https://faserf.github.io/ha-infisical/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+
+[🛡️ Security](https://faserf.github.io/ha-infisical/security/)
+<!-- readme:docs-end -->
+
+<!-- readme:custom-start -->
 <!-- ha-marketplace:exclude-end -->
 
 Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** for your Home Assistant secrets — powered by the official `infisicalsdk` Python SDK.
@@ -21,20 +48,6 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 - **Full HA 2026.12+ Standards**: Typed entities, EN/DE translations, re-authentication flow, repair issues, redacted diagnostics (`ISSUE_KEYS_TO_REDACT`), and `UpdateFailedUnreachable`.
 
 <!-- ha-marketplace:exclude-start -->
-## Installation
-
-### Via HACS (Custom Repository)
-
-1. Open **HACS** → **Integrations** → **⋮** → **Custom repositories**.
-2. Add `https://github.com/FaserF/ha-infisical` with category **Integration**.
-3. Search for **Infisical**, install it, and restart Home Assistant.
-
-### Manual
-
-1. Copy `custom_components/infisical/` into your Home Assistant `config/custom_components/` directory.
-2. Restart Home Assistant.
-<!-- ha-marketplace:exclude-end -->
-
 ## Setup
 
 ### 1. Create an Infisical Machine Identity (Recommended)
@@ -102,3 +115,53 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 
 1. Go to **Settings** → **Devices & Services** → **Infisical** → **⋮** → **Delete**.
 2. Optionally remove `custom_components/infisical/` and restart Home Assistant. Your existing `secrets.yaml` and backups in `.infisical_backups/` remain untouched.
+<!-- readme:custom-end -->
+
+<!-- readme:install-start -->
+<!-- ha-marketplace:exclude-start -->
+## 📦 Installation
+
+### Home Assistant Marketplace (fka HACS) (Recommended)
+
+1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
+2. Search for **ha-infisical** (or add `https://github.com/FaserF/ha-infisical` as a custom repository).
+3. Download the integration and restart Home Assistant.
+4. Add the integration via **Settings → Devices & Services → Add Integration** (`infisical`).
+
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+
+<!-- ha-marketplace:exclude-end -->
+<!-- readme:install-end -->
+
+<!-- readme:support-start -->
+## ❤️ Support This Project
+
+> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
+
+<div align="center">
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
+[![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
+
+</div>
+
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
+<!-- readme:support-end -->
+
+<!-- readme:footer-start -->
+## 🤖 Autonomous Agent Commands
+
+Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
+
+- `@faserf-hermes-agent review` — Request an on-demand automated code review.
+- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
+- `@faserf-hermes-agent help` — Display supported commands and capabilities.
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-infisical/issues).
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
+<!-- readme:footer-end -->
