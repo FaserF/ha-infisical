@@ -20,6 +20,7 @@ from .const import (
 )
 from .coordinator import InfisicalDataUpdateCoordinator
 from .exceptions import CannotConnect, InfisicalError, InvalidAuth
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_register_services, async_unregister_services
 from .webhook import async_register_webhook, async_unregister_webhook
 from .webhook_forwarder import (
@@ -35,6 +36,7 @@ _WEBHOOK_STORE = f"{DOMAIN}_webhooks"
 
 async def async_setup_entry(hass: HomeAssistant, entry: InfisicalConfigEntry) -> bool:
     """Set up Infisical from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "Infisical")
     api = InfisicalApiClient(
         hass,
         host=entry.data[CONF_HOST],
