@@ -139,12 +139,15 @@ def _install_ha_stubs_if_missing() -> None:
         def _get_reauth_entry(self) -> Any:
             return self._reauth_entry
 
+        def _get_reconfigure_entry(self) -> Any:
+            return getattr(self, "_reconfigure_entry", self._reauth_entry)
+
         def async_update_reload_and_abort(
-            self, entry: Any, data: Any = None
+            self, entry: Any, data: Any = None, reason: str = "reauth_successful"
         ) -> dict[str, Any]:
             if data is not None:
                 entry.data = dict(data)
-            return {"type": "abort", "reason": "reauth_successful", "data": data}
+            return {"type": "abort", "reason": reason, "data": data}
 
     class AbortFlow(Exception):
         def __init__(self, reason: str) -> None:

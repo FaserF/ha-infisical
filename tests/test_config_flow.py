@@ -31,6 +31,7 @@ from custom_components.infisical.const import (
     CONF_SYNC_SECRETS_YAML,
     CONF_WEBHOOK_ENABLED,
     CONF_WEBHOOK_ID,
+    CONF_WEBHOOK_MAPPINGS,
     CONF_WEBHOOK_SECRET,
     DOMAIN,
 )
@@ -201,3 +202,82 @@ async def test_options_flow_validation_and_webhook_id_generation(fake_hass):
     assert ok["type"] == "create_entry"
     assert ok["data"][CONF_FILES_SECRET_PATH] == "/homeassistant/files"
     assert ok["data"][CONF_WEBHOOK_ID]  # auto-generated
+
+
+async def test_reconfigure_flow_preserves_blank_secret(fake_hass):
+    entry = _make_entry(
+        entry_id="e1",
+        domain=DOMAIN,
+        title="Infisical",
+        data=_base_user_input(client_secret="keep-me"),
+    )
+    entry.unique_id = (
+        "https://infisical.example.com|proj-1|prod|/homeassistant"
+    )
+    fake_hass.config_entries.add(entry)
+    flow = InfisicalConfigFlow()
+    flow.hass = fake_hass
+    flow.context = {"source": "reconfigure", "entry_id": entry.entry_id}
+    flow._reconfigure_entry = entry  # type: ignore[attr-defined]
+
+    form = await flow.async_step_reconfigure(None)
+    assert form["type"] == "form"
+    assert form["step_id"] == "reconfigure"
+
+    captured: list[dict] = []
+
+    async def _fake_validate(_hass, data):
+        captured.append(dict(data))
+
+    with patch(
+        "custom_components.infisical.config_flow._validate_connection",
+        side_effect=_fake_validate,
+    ):
+        res = await flow.async_step_reconfigure(
+            _base_user_input(
+                host="https://infisical-new.example.com/",
+                client_secret="",
+                secret_path="ha/",
+            )
+        )
+    assert res["type"] == "abort"
+    assert res["reason"] == "reconfigure_successful"
+    assert captured[0][CONF_CLIENT_SECRET] == "keep-me"
+    assert entry.data[CONF_HOST] == "https://infisical-new.example.com"
+    assert entry.data[CONF_SECRET_PATH] == "/ha"
+
+
+async def test_options_flow_webhook_mappings_validation(fake_hass):
+    entry = _make_entry(entry_id="e1", domain=DOMAIN, data=_base_user_input())
+    fake_hass.config_entries.add(entry)
+    opt = InfisicalOptionsFlow()
+    opt.hass = fake_hass
+    opt._config_entry = entry  # type: ignore[attr-defined]
+    try:
+        opt.config_entry = entry
+    except AttributeError:
+        pass
+
+    base_opts = {
+        CONF_SCAN_INTERVAL: 300,
+        CONF_AUTO_SYNC: True,
+        CONF_SYNC_SECRETS_YAML: True,
+        CONF_PRESERVE_UNMANAGED: True,
+        CONF_FILES_SECRET_PATH: "/files",
+        CONF_FILE_MAPPINGS: "{}",
+        CONF_CONFIG_ENTRY_MAPPINGS: "[]",
+        CONF_AUTO_RELOAD_YAML: True,
+        CONF_AUTO_RESTART_CORE: False,
+        CONF_WEBHOOK_ENABLED: False,
+        CONF_WEBHOOK_ID: "",
+        CONF_WEBHOOK_SECRET: "",
+        CONF_BACKUP_RETENTION: 10,
+    }
+    bad = await opt.async_step_init({**base_opts, CONF_WEBHOOK_MAPPINGS: "[]"})
+    assert bad["errors"][CONF_WEBHOOK_MAPPINGS] == "invalid_json"
+
+    ok = await opt.async_step_init(
+        {**base_opts, CONF_WEBHOOK_MAPPINGS: '{"voip": "WH_VOIP"}'}
+    )
+    assert ok["type"] == "create_entry"
+    assert ok["data"][CONF_WEBHOOK_MAPPINGS] == '{"voip": "WH_VOIP"}'

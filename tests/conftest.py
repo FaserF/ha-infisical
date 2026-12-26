@@ -320,15 +320,15 @@ def fake_hass(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeHass:
     config_dir = tmp_path / "config"
     config_dir.mkdir()
     hass = FakeHass(config=FakeConfig(config_dir=str(config_dir)))
-    import custom_components.infisical.coordinator as coord_mod
+    import custom_components.infisical.coordinator_cache as cache_mod
 
     monkeypatch.setattr(
-        coord_mod.ir,
+        cache_mod.ir,
         "async_create_issue",
         lambda h, domain, issue_id, **kw: h.issues.__setitem__((domain, issue_id), kw),
     )
     monkeypatch.setattr(
-        coord_mod.ir,
+        cache_mod.ir,
         "async_delete_issue",
         lambda h, domain, issue_id: h.issues.pop((domain, issue_id), None),
     )

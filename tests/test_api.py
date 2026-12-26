@@ -121,3 +121,21 @@ async def test_missing_credentials_and_folders(fake_hass, fake_sdk):
     await api.async_ensure_folder("/homeassistant/files", "prod")
     assert await api.async_list_folders("/", "prod") == ["homeassistant"]
     assert await api.async_list_folders("/homeassistant", "prod") == ["files"]
+
+
+async def test_api_scrubs_credentials_from_error_messages(fake_hass, fake_sdk):
+    api = InfisicalApiClient(
+        fake_hass,
+        host="https://infisical.example.com",
+        project_id="proj-1",
+        auth_method=AUTH_METHOD_TOKEN,
+        access_token="super-secret-token-xyz",
+        client_factory=lambda **kw: fake_sdk,
+    )
+    fake_sdk.fail_next_list = APIError(
+        "Failed using super-secret-token-xyz", 500, {"statusCode": 500}
+    )
+    with pytest.raises(InfisicalError) as exc_info:
+        await api.async_list_secrets("/homeassistant", "prod")
+    assert "super-secret-token-xyz" not in str(exc_info.value)
+    assert "**REDACTED**" in str(exc_info.value)

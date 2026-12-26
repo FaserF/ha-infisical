@@ -138,3 +138,23 @@ def test_runtime_secrets_0600_and_fake_secrets_sync(tmp_path: Path) -> None:
     fake_txt = (tmp_path / "secrets.fake.yaml").read_text(encoding="utf-8")
     assert "mysql://" in fake_txt
     assert "https://example.invalid" in fake_txt
+
+
+def test_parse_webhook_mappings_json_and_atomic_cleanup(tmp_path: Path, monkeypatch) -> None:
+    from custom_components.infisical.env_runner import _atomic_write_0600
+    from custom_components.infisical.webhook_forwarder import parse_webhook_mappings
+
+    assert parse_webhook_mappings('{"alias_a": "KEY_A"}') == {"alias_a": "KEY_A"}
+    assert parse_webhook_mappings("") == {}
+    with pytest.raises(ValueError, match="JSON object"):
+        parse_webhook_mappings('["not", "dict"]')
+
+    def _boom(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("os.replace", _boom)
+    target = tmp_path / "rt.json"
+    with pytest.raises(OSError, match="disk full"):
+        _atomic_write_0600(target, b"{}")
+    assert not target.exists()
+    assert list(tmp_path.iterdir()) == []
