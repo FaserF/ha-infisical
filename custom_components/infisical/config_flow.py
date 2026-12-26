@@ -49,6 +49,7 @@ from .const import (
     CONF_SYNC_SECRETS_YAML,
     CONF_WEBHOOK_ENABLED,
     CONF_WEBHOOK_ID,
+    CONF_WEBHOOK_MAPPINGS,
     CONF_WEBHOOK_SECRET,
     DEFAULT_BACKUP_RETENTION,
     DEFAULT_ENVIRONMENT,
@@ -94,6 +95,64 @@ def _normalize_path(path: str) -> str:
     return cleaned if cleaned != "/" else "/"
 
 
+def _build_connection_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
+    """Build schema shared by initial user setup and reconfigure steps."""
+    d = defaults or {}
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_HOST, default=str(d.get(CONF_HOST, DEFAULT_HOST))
+            ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+            vol.Required(
+                CONF_AUTH_METHOD,
+                default=str(d.get(CONF_AUTH_METHOD, AUTH_METHOD_UNIVERSAL)),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=AUTH_METHODS, mode=SelectSelectorMode.DROPDOWN
+                )
+            ),
+            vol.Optional(
+                CONF_CLIENT_ID, default=str(d.get(CONF_CLIENT_ID, "") or "")
+            ): str,
+            vol.Optional(CONF_CLIENT_SECRET, default=""): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
+            vol.Optional(CONF_ACCESS_TOKEN, default=""): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
+            vol.Required(
+                CONF_PROJECT_ID, default=str(d.get(CONF_PROJECT_ID, "") or "")
+            ): str,
+            vol.Required(
+                CONF_ENVIRONMENT,
+                default=str(d.get(CONF_ENVIRONMENT, DEFAULT_ENVIRONMENT)),
+            ): str,
+            vol.Required(
+                CONF_SECRET_PATH,
+                default=str(d.get(CONF_SECRET_PATH, DEFAULT_SECRET_PATH)),
+            ): str,
+        }
+    )
+
+
+def _normalize_connection_data(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize host, project_id, environment, and secret_path fields."""
+    return {
+        **raw,
+        CONF_HOST: str(raw[CONF_HOST]).rstrip("/"),
+        CONF_SECRET_PATH: _normalize_path(str(raw[CONF_SECRET_PATH])),
+        CONF_ENVIRONMENT: str(raw[CONF_ENVIRONMENT]).strip(),
+        CONF_PROJECT_ID: str(raw[CONF_PROJECT_ID]).strip(),
+    }
+
+
+def _connection_unique_id(data: dict[str, Any]) -> str:
+    return (
+        f"{data[CONF_HOST]}|{data[CONF_PROJECT_ID]}"
+        f"|{data[CONF_ENVIRONMENT]}|{data[CONF_SECRET_PATH]}"
+    )
+
+
 class InfisicalConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Infisical."""
 
@@ -105,13 +164,7 @@ class InfisicalConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle the initial configuration step."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = {
-                **user_input,
-                CONF_HOST: str(user_input[CONF_HOST]).rstrip("/"),
-                CONF_SECRET_PATH: _normalize_path(user_input[CONF_SECRET_PATH]),
-                CONF_ENVIRONMENT: str(user_input[CONF_ENVIRONMENT]).strip(),
-                CONF_PROJECT_ID: str(user_input[CONF_PROJECT_ID]).strip(),
-            }
+            data = _normalize_connection_data(user_input)
             auth_method = data[CONF_AUTH_METHOD]
             if auth_method == AUTH_METHOD_UNIVERSAL and not (
                 data.get(CONF_CLIENT_ID) and data.get(CONF_CLIENT_SECRET)
@@ -132,42 +185,75 @@ class InfisicalConfigFlow(ConfigFlow, domain=DOMAIN):
                     _LOGGER.exception("Unexpected error validating Infisical config")
                     errors["base"] = "unknown"
                 else:
-                    unique_id = (
-                        f"{data[CONF_HOST]}|{data[CONF_PROJECT_ID]}"
-                        f"|{data[CONF_ENVIRONMENT]}|{data[CONF_SECRET_PATH]}"
-                    )
-                    await self.async_set_unique_id(unique_id)
+                    await self.async_set_unique_id(_connection_unique_id(data))
                     self._abort_if_unique_id_configured()
                     title = (
                         f"Infisical ({data[CONF_ENVIRONMENT]}:{data[CONF_SECRET_PATH]})"
                     )
                     return self.async_create_entry(title=title, data=data)
 
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_HOST, default=DEFAULT_HOST): TextSelector(
-                    TextSelectorConfig(type=TextSelectorType.URL)
-                ),
-                vol.Required(
-                    CONF_AUTH_METHOD, default=AUTH_METHOD_UNIVERSAL
-                ): SelectSelector(
-                    SelectSelectorConfig(
-                        options=AUTH_METHODS, mode=SelectSelectorMode.DROPDOWN
-                    )
-                ),
-                vol.Optional(CONF_CLIENT_ID, default=""): str,
-                vol.Optional(CONF_CLIENT_SECRET, default=""): TextSelector(
-                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
-                ),
-                vol.Optional(CONF_ACCESS_TOKEN, default=""): TextSelector(
-                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
-                ),
-                vol.Required(CONF_PROJECT_ID): str,
-                vol.Required(CONF_ENVIRONMENT, default=DEFAULT_ENVIRONMENT): str,
-                vol.Required(CONF_SECRET_PATH, default=DEFAULT_SECRET_PATH): str,
-            }
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_build_connection_schema(user_input),
+            errors=errors,
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Allow reconfiguring host, project, environment, path, or credentials."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            merged = dict(user_input)
+            same_auth = merged.get(CONF_AUTH_METHOD) == entry.data.get(
+                CONF_AUTH_METHOD
+            )
+            if same_auth:
+                if not merged.get(CONF_CLIENT_SECRET):
+                    merged[CONF_CLIENT_SECRET] = entry.data.get(CONF_CLIENT_SECRET, "")
+                if not merged.get(CONF_ACCESS_TOKEN):
+                    merged[CONF_ACCESS_TOKEN] = entry.data.get(CONF_ACCESS_TOKEN, "")
+            data = _normalize_connection_data(merged)
+            auth_method = data[CONF_AUTH_METHOD]
+            if auth_method == AUTH_METHOD_UNIVERSAL and not (
+                data.get(CONF_CLIENT_ID) and data.get(CONF_CLIENT_SECRET)
+            ):
+                errors["base"] = "missing_credentials"
+            elif auth_method == AUTH_METHOD_TOKEN and not data.get(CONF_ACCESS_TOKEN):
+                errors["base"] = "missing_credentials"
+            else:
+                try:
+                    await _validate_connection(self.hass, data)
+                except CannotConnect:
+                    errors["base"] = "cannot_connect"
+                except InvalidAuth:
+                    errors["base"] = "invalid_auth"
+                except InfisicalError:
+                    errors["base"] = "unknown"
+                except Exception:
+                    _LOGGER.exception(
+                        "Unexpected error reconfiguring Infisical entry"
+                    )
+                    errors["base"] = "unknown"
+                else:
+                    new_uid = _connection_unique_id(data)
+                    if new_uid != getattr(entry, "unique_id", None):
+                        await self.async_set_unique_id(new_uid)
+                        self._abort_if_unique_id_configured()
+                    updated = {**entry.data, **data}
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        data=updated,
+                        reason="reconfigure_successful",
+                    )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=_build_connection_schema(user_input or dict(entry.data)),
+            errors=errors,
+            description_placeholders={"host": str(entry.data.get(CONF_HOST, ""))},
+        )
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Start re-authentication when credentials become invalid."""
@@ -247,6 +333,15 @@ class InfisicalOptionsFlow(OptionsFlow):
                 parse_entry_mappings(user_input.get(CONF_CONFIG_ENTRY_MAPPINGS, ""))
             except (ValueError, json.JSONDecodeError):
                 errors[CONF_CONFIG_ENTRY_MAPPINGS] = "invalid_json"
+            raw_wh_map = user_input.get(CONF_WEBHOOK_MAPPINGS, "")
+            if isinstance(raw_wh_map, str) and raw_wh_map.strip():
+                try:
+                    parsed_wh = json.loads(raw_wh_map)
+                except (ValueError, json.JSONDecodeError):
+                    errors[CONF_WEBHOOK_MAPPINGS] = "invalid_json"
+                else:
+                    if not isinstance(parsed_wh, dict):
+                        errors[CONF_WEBHOOK_MAPPINGS] = "invalid_json"
 
             if not errors:
                 cleaned = dict(user_input)
@@ -312,6 +407,14 @@ class InfisicalOptionsFlow(OptionsFlow):
                     CONF_WEBHOOK_SECRET,
                     default=str(current.get(CONF_WEBHOOK_SECRET, "") or ""),
                 ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    CONF_WEBHOOK_MAPPINGS,
+                    default=(
+                        json.dumps(current.get(CONF_WEBHOOK_MAPPINGS))
+                        if isinstance(current.get(CONF_WEBHOOK_MAPPINGS), dict)
+                        else str(current.get(CONF_WEBHOOK_MAPPINGS, "{}") or "{}")
+                    ),
+                ): str,
                 vol.Required(
                     CONF_BACKUP_RETENTION,
                     default=int(

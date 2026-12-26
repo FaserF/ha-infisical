@@ -58,7 +58,7 @@ rules:
   parallel-updates:
     status: done
   reconfiguration-flow:
-    status: todo
+    status: done
   stale-devices:
     status: exempt
     comment: Single logical Infisical project per config entry.

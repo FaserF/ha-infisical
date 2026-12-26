@@ -13,6 +13,40 @@
           "project_id": "Projekt-ID",
           "environment": "Environment-Slug",
           "secret_path": "Secret-Ordnerpfad"
+        },
+        "data_description": {
+          "host": "Basis-URL deiner Infisical-Cloud- oder Self-Hosted-Instanz (z. B. https://app.infisical.com).",
+          "auth_method": "Wähle Universal Auth (Machine Identity) oder ein statisches Access / Service Token.",
+          "client_id": "Client ID deiner Infisical Machine Identity (erforderlich für Universal Auth).",
+          "client_secret": "Client Secret deiner Infisical Machine Identity (erforderlich für Universal Auth).",
+          "access_token": "Statisches Infisical Access- oder Service-Token (erforderlich für Token-Authentifizierung).",
+          "project_id": "Eindeutige ID des Infisical-Projekts mit deinen Home-Assistant-Secrets.",
+          "environment": "Infisical-Environment-Slug für die Synchronisation (z. B. prod, staging oder dev).",
+          "secret_path": "Ordnerpfad innerhalb des Infisical-Environments (z. B. / oder /homeassistant)."
+        }
+      },
+      "reconfigure": {
+        "title": "Infisical neu konfigurieren",
+        "description": "Aktualisiere Verbindungsdaten oder Zugangsdaten für {host}. Lasse Secret-Felder leer, um bestehende Zugangsdaten bei unveränderter Authentifizierungsmethode beizubehalten.",
+        "data": {
+          "host": "Infisical-URL",
+          "auth_method": "Authentifizierungsmethode",
+          "client_id": "Universal Auth Client ID",
+          "client_secret": "Universal Auth Client Secret",
+          "access_token": "Access / Service Token",
+          "project_id": "Projekt-ID",
+          "environment": "Environment-Slug",
+          "secret_path": "Secret-Ordnerpfad"
+        },
+        "data_description": {
+          "host": "Basis-URL deiner Infisical-Cloud- oder Self-Hosted-Instanz.",
+          "auth_method": "Wähle Universal Auth (Machine Identity) oder ein statisches Access / Service Token.",
+          "client_id": "Client ID deiner Infisical Machine Identity (erforderlich für Universal Auth).",
+          "client_secret": "Leer lassen, um das bestehende Client Secret zu behalten, oder einen neuen Wert eingeben.",
+          "access_token": "Leer lassen, um das bestehende Token zu behalten, oder einen neuen Wert eingeben.",
+          "project_id": "Eindeutige ID des Infisical-Projekts mit deinen Home-Assistant-Secrets.",
+          "environment": "Infisical-Environment-Slug für die Synchronisation (z. B. prod, staging oder dev).",
+          "secret_path": "Ordnerpfad innerhalb des Infisical-Environments."
         }
       },
       "reauth_confirm": {
@@ -23,6 +57,12 @@
           "client_id": "Universal Auth Client ID",
           "client_secret": "Universal Auth Client Secret",
           "access_token": "Access / Service Token"
+        },
+        "data_description": {
+          "auth_method": "Wähle Universal Auth (Machine Identity) oder ein statisches Access / Service Token.",
+          "client_id": "Client ID deiner Infisical Machine Identity (erforderlich für Universal Auth).",
+          "client_secret": "Aktualisiertes Client Secret deiner Infisical Machine Identity.",
+          "access_token": "Aktualisiertes Infisical Access- oder Service-Token."
         }
       }
     },
@@ -35,7 +75,8 @@
     },
     "abort": {
       "already_configured": "Dieses Infisical-Projekt mit Environment und Pfad ist bereits eingerichtet.",
-      "reauth_successful": "Erneute Authentifizierung bei Infisical erfolgreich."
+      "reauth_successful": "Erneute Authentifizierung bei Infisical erfolgreich.",
+      "reconfigure_successful": "Infisical-Konfiguration erfolgreich aktualisiert."
     }
   },
   "options": {
@@ -56,7 +97,24 @@
           "webhook_enabled": "Webhook-Endpunkt für Sofort-Sync aktivieren",
           "webhook_id": "Webhook-ID",
           "webhook_secret": "Webhook-HMAC-Secret (optional)",
+          "webhook_mappings": "Dynamische Webhook-Mappings (JSON-Objekt: Alias -> Secret-Key)",
           "backup_retention": "Anzahl aufzubewahrender Backups"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft Infisical auf Änderungen geprüft wird, in Sekunden (30 bis 86400).",
+          "auto_sync": "Synchronisiert secrets.yaml und konfigurierte Ziele automatisch beim Polling.",
+          "sync_secrets_yaml": "Schreibt verwaltete Infisical-Secrets atomar mit Rechten 0600 nach secrets.yaml.",
+          "preserve_unmanaged": "Behält lokale Keys in secrets.yaml, die nicht in Infisical existieren.",
+          "files_secret_path": "Infisical-Ordnerpfad für Datei-Secrets (z. B. /files).",
+          "file_mappings": "JSON-Objekt, das Infisical-Secret-Keys relativen Pfaden im Home-Assistant-Konfigurationsordner zuordnet.",
+          "config_entry_mappings": "JSON-Liste mit Mappings zur Aktualisierung anderer Config Entries über offizielle HA-APIs.",
+          "auto_reload_yaml": "Lädt sichere YAML-Domains (script, automation, template, group, scene) nach Änderungen automatisch neu.",
+          "auto_restart_core": "Startet Home Assistant Core automatisch neu, wenn restart-pflichtige Keys geändert werden (standardmäßig aus).",
+          "webhook_enabled": "Registriert einen Home-Assistant-Webhook-Endpunkt für sofortige Aktualisierungen.",
+          "webhook_id": "Benutzerdefinierte Webhook-ID; leer lassen, um automatisch eine zufällige ID zu erzeugen.",
+          "webhook_secret": "Optionales HMAC-SHA256-Secret zur Prüfung des x-infisical-signature-Headers.",
+          "webhook_mappings": "JSON-Objekt, das interne Event-Aliase Infisical-Secret-Keys mit Webhook-IDs zuordnet.",
+          "backup_retention": "Anzahl zeitgestempelter 0600-Backups in .infisical_backups (0 deaktiviert Backups)."
         }
       }
     },
