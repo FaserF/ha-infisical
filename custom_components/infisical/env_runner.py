@@ -17,18 +17,19 @@ _SECRET_TAG_RE = re.compile(r"!secret\s+([a-zA-Z0-9_]+)")
 def _atomic_write_0600(target: Path, data: bytes) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", dir=str(target.parent))
+    fd_open = True
     try:
-        os.write(fd, data)
-        os.close(fd)
+        with os.fdopen(fd, "wb") as handle:
+            fd_open = False
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.chmod(tmp_name, 0o600)
         os.replace(tmp_name, target)
     except Exception:
-        try:
+        if fd_open:
             os.close(fd)
-        except OSError:
-            pass
-        if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
+        Path(tmp_name).unlink(missing_ok=True)
         raise
 
 

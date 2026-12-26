@@ -9,7 +9,6 @@ from datetime import UTC, datetime, timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import update_coordinator as _uc
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -35,14 +34,16 @@ from .const import (
     DOMAIN,
     EVENT_DRIFT_DETECTED,
     EVENT_SECRETS_SYNCED,
-    ISSUE_DRIFT_DETECTED,
-    ISSUE_RESTART_REQUIRED,
-    ISSUE_SYNC_ERROR,
     SAFE_RELOAD_SERVICES,
     STATUS_DRIFT,
     STATUS_ERROR,
     STATUS_OK,
     STATUS_RESTART_REQUIRED,
+)
+from .coordinator_cache import (
+    fetch_cached_secret,
+    fetch_cached_secrets_batch,
+    manage_repair_issues,
 )
 from .env_runner import async_write_runtime_secrets
 from .exceptions import (
@@ -233,19 +234,14 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         force_refresh: bool = False,
     ) -> SecretItem:
         """Return secret from O(1) memory cache, falling back to live API or stale cache."""
-        t_path = path or self.secret_path
-        t_env = environment or self.environment
-        bucket = self._secret_cache.get((t_path, t_env))
-        if not force_refresh and bucket and key in bucket:
-            return bucket[key]
-        try:
-            item = await self.api.async_get_secret(key, t_path, t_env)
-            self.update_cached_item(item)
-            return item
-        except (CannotConnect, InfisicalError):
-            if bucket and key in bucket:
-                return bucket[key]
-            raise
+        return await fetch_cached_secret(
+            self._secret_cache,
+            self.api,
+            key,
+            path or self.secret_path,
+            environment or self.environment,
+            force_refresh=force_refresh,
+        )
 
     async def async_get_cached_secrets_batch(
         self,
@@ -257,26 +253,15 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         force_refresh: bool = False,
     ) -> dict[str, object]:
         """Batch-resolve multiple secrets from memory cache with zero Recorder persistence."""
-        t_path = path or self.secret_path
-        t_env = environment or self.environment
-        if force_refresh or (t_path, t_env) not in self._secret_cache:
-            try:
-                items = await self.api.async_list_secrets(t_path, t_env)
-                self._secret_cache[(t_path, t_env)] = {i.key: i for i in items if i.key}
-            except (CannotConnect, InfisicalError):
-                pass
-        bucket = self._secret_cache.get((t_path, t_env), {})
-        default_map = defaults or {}
-        values: dict[str, str] = {}
-        missing: list[str] = []
-        for k in keys:
-            if k in bucket:
-                values[k] = bucket[k].value
-            elif k in default_map:
-                values[k] = str(default_map[k])
-            else:
-                missing.append(k)
-        return {"values": values, "missing": missing}
+        return await fetch_cached_secrets_batch(
+            self._secret_cache,
+            self.api,
+            keys,
+            path or self.secret_path,
+            environment or self.environment,
+            defaults=defaults,
+            force_refresh=force_refresh,
+        )
 
     async def _fetch_file_secrets(
         self, file_mappings: dict[str, str]
@@ -310,50 +295,14 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         restart_keys: list[str],
         sync_error: str | None,
     ) -> None:
-        restart_id = f"{ISSUE_RESTART_REQUIRED}_{self.entry.entry_id}"
-        if restart_keys:
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                restart_id,
-                is_fixable=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key=ISSUE_RESTART_REQUIRED,
-                translation_placeholders={"keys": ", ".join(sorted(restart_keys))},
-            )
-        else:
-            ir.async_delete_issue(self.hass, DOMAIN, restart_id)
-
-        drift_id = f"{ISSUE_DRIFT_DETECTED}_{self.entry.entry_id}"
-        if drifted_keys and not self.auto_sync_enabled:
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                drift_id,
-                is_fixable=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key=ISSUE_DRIFT_DETECTED,
-                translation_placeholders={
-                    "count": str(len(drifted_keys)),
-                    "keys": ", ".join(drifted_keys[:20]),
-                },
-            )
-        else:
-            ir.async_delete_issue(self.hass, DOMAIN, drift_id)
-
-        error_id = f"{ISSUE_SYNC_ERROR}_{self.entry.entry_id}"
-        if sync_error:
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                error_id,
-                is_fixable=False,
-                severity=ir.IssueSeverity.ERROR,
-                translation_key=ISSUE_SYNC_ERROR,
-                translation_placeholders={"error": sync_error},
-            )
-        else:
-            ir.async_delete_issue(self.hass, DOMAIN, error_id)
+        manage_repair_issues(
+            self.hass,
+            self.entry.entry_id,
+            auto_sync_enabled=self.auto_sync_enabled,
+            drifted_keys=drifted_keys,
+            restart_keys=restart_keys,
+            sync_error=sync_error,
+        )
 
     async def _run_sync(
         self, remote: dict[str, str], *, dry_run: bool = False

@@ -29,6 +29,22 @@ TO_REDACT: set[str] = {
     "value",
     "secretValue",
     "secret_value",
+    "api_key",
+    "private_key",
+    "authorization",
+    "auth_token",
+    "refresh_token",
+    "service_token",
+    "hmac_secret",
+    "signing_secret",
+    "passphrase",
+    "credential",
+    "credentials",
+    "cookie",
+    "email",
+    "username",
+    "host",
+    "ip",
 }
 
 # HA 2026.12+ repair issue diagnostics redaction list
@@ -48,14 +64,41 @@ ISSUE_KEYS_TO_REDACT: set[str] = {
 }
 
 
+def _scrub_error_text(summary: dict[str, Any], entry: ConfigEntry) -> dict[str, Any]:
+    """Ensure credential values never leak inside coordinator last_error strings."""
+    last_error = summary.get("last_error")
+    if not isinstance(last_error, str) or not last_error:
+        return summary
+    sensitive = [
+        str(val)
+        for source in (entry.data, entry.options)
+        for key in (
+            CONF_ACCESS_TOKEN,
+            CONF_CLIENT_ID,
+            CONF_CLIENT_SECRET,
+            CONF_WEBHOOK_ID,
+            CONF_WEBHOOK_SECRET,
+        )
+        if (val := source.get(key)) and len(str(val)) >= 4
+    ]
+    cleaned = last_error
+    for secret in sensitive:
+        cleaned = cleaned.replace(secret, "**REDACTED**")
+    if cleaned != last_error:
+        return {**summary, "last_error": cleaned}
+    return summary
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
     """Return redacted diagnostics for a config entry (never secret values)."""
-    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    coordinator = getattr(entry, "runtime_data", None) or hass.data.get(DOMAIN, {}).get(
+        entry.entry_id
+    )
     summary: dict[str, Any] = {}
     if coordinator is not None and coordinator.data is not None:
-        summary = coordinator.data.as_diagnostics_dict()
+        summary = _scrub_error_text(coordinator.data.as_diagnostics_dict(), entry)
 
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),

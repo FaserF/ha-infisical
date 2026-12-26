@@ -7,7 +7,9 @@ never holds raw webhook tokens.
 
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aiohttp import web
@@ -23,6 +25,14 @@ _DYNAMIC_STORE = "infisical_dynamic_webhooks"
 
 def parse_webhook_mappings(raw: Any) -> dict[str, str]:
     """Normalize webhook_mappings option into {alias: infisical_secret_key}."""
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return {}
+        parsed = json.loads(text)
+        if not isinstance(parsed, dict):
+            raise ValueError("webhook_mappings must be a JSON object")
+        raw = parsed
     if isinstance(raw, dict):
         return {
             str(alias).strip(): str(key).strip()
@@ -54,7 +64,9 @@ async def async_register_dynamic_webhooks(
             _LOGGER.warning("Skipping webhook alias '%s': empty secret value", alias)
             continue
 
-        def _make_handler(bound_alias: str):
+        def _make_handler(
+            bound_alias: str,
+        ) -> Callable[[HomeAssistant, str, web.Request], Awaitable[web.Response]]:
             async def _handler(
                 _hass: HomeAssistant, _webhook_id: str, request: web.Request
             ) -> web.Response:
@@ -62,11 +74,14 @@ async def async_register_dynamic_webhooks(
                 body_data: Any = None
                 try:
                     raw_body = await request.text()
-                except Exception:
+                except Exception as err:
+                    _LOGGER.debug(
+                        "Failed reading webhook body for alias '%s': %s",
+                        bound_alias,
+                        err,
+                    )
                     raw_body = ""
                 if raw_body:
-                    import json
-
                     try:
                         json_data = json.loads(raw_body)
                         body_data = json_data
@@ -79,7 +94,12 @@ async def async_register_dynamic_webhooks(
                     try:
                         form = await request.post()
                         body_data = dict(form)
-                    except Exception:
+                    except Exception as err:
+                        _LOGGER.debug(
+                            "Failed parsing webhook form data for alias '%s': %s",
+                            bound_alias,
+                            err,
+                        )
                         body_data = raw_body
 
                 hass.bus.async_fire(
@@ -98,8 +118,10 @@ async def async_register_dynamic_webhooks(
 
         try:
             ha_webhook.async_unregister(hass, secret_id)
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug(
+                "No existing webhook to unregister for alias '%s': %s", alias, err
+            )
         try:
             ha_webhook.async_register(
                 hass,
@@ -125,5 +147,5 @@ def async_unregister_dynamic_webhooks(hass: HomeAssistant, entry_id: str) -> Non
     for secret_id in ids:
         try:
             ha_webhook.async_unregister(hass, secret_id)
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Failed unregistering dynamic webhook: %s", err)

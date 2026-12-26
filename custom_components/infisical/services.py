@@ -137,9 +137,10 @@ def async_register_services(hass: HomeAssistant) -> None:
         path = str(call.data.get(ATTR_SECRET_PATH) or coord.secret_path)
         env = str(call.data.get(ATTR_ENVIRONMENT) or coord.environment)
         comment = call.data.get(ATTR_COMMENT)
-        _, action = await coord.api.async_upsert_secret(
+        item, action = await coord.api.async_upsert_secret(
             key, value, path, env, comment=str(comment) if comment is not None else None
         )
+        coord.update_cached_item(item)
         _LOGGER.info("Infisical secret '%s' %s at %s (%s)", key, action, path, env)
         await coord.async_request_refresh()
 
@@ -149,6 +150,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         path = str(call.data.get(ATTR_SECRET_PATH) or coord.secret_path)
         env = str(call.data.get(ATTR_ENVIRONMENT) or coord.environment)
         await coord.api.async_delete_secret(key, path, env)
+        coord.remove_cached_item(key, path, env)
         _LOGGER.info("Infisical secret '%s' deleted at %s (%s)", key, path, env)
         await coord.async_request_refresh()
 

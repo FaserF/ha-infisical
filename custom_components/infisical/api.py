@@ -119,6 +119,22 @@ class InfisicalApiClient:
             host=self.host, token=self._access_token, cache_ttl=0
         )
 
+    def _scrub_secrets(self, text: str) -> str:
+        """Redact configured credentials if reflected inside SDK error strings."""
+        cleaned = text
+        for secret in (self._client_secret, self._access_token, self._client_id):
+            if secret and len(secret) >= 4:
+                cleaned = cleaned.replace(secret, "**REDACTED**")
+        return cleaned
+
+    def _map_error(self, err: Exception) -> InfisicalError:
+        """Map SDK errors and scrub any reflected credentials from message."""
+        mapped = _map_sdk_error(err)
+        msg = self._scrub_secrets(str(mapped))
+        if msg != str(mapped):
+            return type(mapped)(msg)
+        return mapped
+
     async def _ensure_client(self) -> Any:
         """Return an initialized client instance."""
         if self._client is None:
@@ -145,7 +161,7 @@ class InfisicalApiClient:
                     )
                 except Exception as err:
                     self._authenticated = False
-                    raise _map_sdk_error(err) from err
+                    raise self._map_error(err) from err
             elif not self._access_token:
                 raise InvalidAuth("Access token is required")
             self._authenticated = True
@@ -161,7 +177,7 @@ class InfisicalApiClient:
             return result
         except Exception as err:
             self.last_latency_ms = round((time.monotonic() - start) * 1000.0, 1)
-            mapped = _map_sdk_error(err)
+            mapped = self._map_error(err)
             if (
                 retry_auth
                 and isinstance(mapped, InvalidAuth)
