@@ -48,6 +48,7 @@ def _install_ha_stubs_if_missing() -> None:
         BINARY_SENSOR = "binary_sensor"
         BUTTON = "button"
         SWITCH = "switch"
+        UPDATE = "update"
 
     class EntityCategory:
         CONFIG = "config"

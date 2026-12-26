@@ -20,18 +20,24 @@ from .const import (
     DOMAIN,
     SERVICE_DELETE_SECRET,
     SERVICE_GET_SECRET,
+    SERVICE_GET_SECRETS,
     SERVICE_IMPORT_SECRETS_YAML,
     SERVICE_LIST_KEYS,
     SERVICE_SET_SECRET,
+    SERVICE_SYNC_FAKE_SECRETS,
     SERVICE_SYNC_FILE,
     SERVICE_SYNC_NOW,
 )
 from .coordinator import InfisicalDataUpdateCoordinator
+from .env_runner import async_sync_fake_secrets
 from .sync_engine import async_import_secrets_yaml, async_sync_secret_files
 
 _LOGGER = logging.getLogger(__name__)
 
 ATTR_KEY = "key"
+ATTR_KEYS = "keys"
+ATTR_DEFAULTS = "defaults"
+ATTR_FORCE_REFRESH = "force_refresh"
 ATTR_VALUE = "value"
 ATTR_SECRET_PATH = "secret_path"
 ATTR_ENVIRONMENT = "environment"
@@ -59,12 +65,14 @@ def _resolve_coordinator(
 def _all_service_names() -> tuple[str, ...]:
     return (
         SERVICE_GET_SECRET,
+        SERVICE_GET_SECRETS,
         SERVICE_LIST_KEYS,
         SERVICE_SET_SECRET,
         SERVICE_DELETE_SECRET,
         SERVICE_SYNC_NOW,
         SERVICE_IMPORT_SECRETS_YAML,
         SERVICE_SYNC_FILE,
+        SERVICE_SYNC_FAKE_SECRETS,
     )
 
 
@@ -78,7 +86,10 @@ def async_register_services(hass: HomeAssistant) -> None:
         key = str(call.data[ATTR_KEY])
         path = str(call.data.get(ATTR_SECRET_PATH) or coord.secret_path)
         env = str(call.data.get(ATTR_ENVIRONMENT) or coord.environment)
-        item = await coord.api.async_get_secret(key, path, env)
+        force_refresh = bool(call.data.get(ATTR_FORCE_REFRESH, False))
+        item = await coord.async_get_cached_secret(
+            key, path, env, force_refresh=force_refresh
+        )
         return {
             "key": item.key,
             "value": item.value,
@@ -86,6 +97,26 @@ def async_register_services(hass: HomeAssistant) -> None:
             "environment": item.environment,
             "version": item.version,
         }
+
+    async def handle_get_secrets(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        keys = [str(k) for k in call.data[ATTR_KEYS]]
+        defaults = call.data.get(ATTR_DEFAULTS)
+        path = str(call.data.get(ATTR_SECRET_PATH) or coord.secret_path)
+        env = str(call.data.get(ATTR_ENVIRONMENT) or coord.environment)
+        force_refresh = bool(call.data.get(ATTR_FORCE_REFRESH, False))
+        return await coord.async_get_cached_secrets_batch(
+            keys,
+            path,
+            env,
+            defaults=defaults if isinstance(defaults, dict) else None,
+            force_refresh=force_refresh,
+        )
+
+    async def handle_sync_fake_secrets(call: ServiceCall) -> ServiceResponse:
+        _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        keys = await async_sync_fake_secrets(hass)
+        return {"count": len(keys), "keys": keys}
 
     async def handle_list_keys(call: ServiceCall) -> ServiceResponse:
         coord = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
@@ -173,10 +204,34 @@ def async_register_services(hass: HomeAssistant) -> None:
                 vol.Required(ATTR_KEY): str,
                 vol.Optional(ATTR_SECRET_PATH): str,
                 vol.Optional(ATTR_ENVIRONMENT): str,
+                vol.Optional(ATTR_FORCE_REFRESH, default=False): bool,
                 vol.Optional(ATTR_ENTRY_ID): str,
             }
         ),
         supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_SECRETS,
+        handle_get_secrets,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_KEYS): [str],
+                vol.Optional(ATTR_DEFAULTS): dict,
+                vol.Optional(ATTR_SECRET_PATH): str,
+                vol.Optional(ATTR_ENVIRONMENT): str,
+                vol.Optional(ATTR_FORCE_REFRESH, default=False): bool,
+                vol.Optional(ATTR_ENTRY_ID): str,
+            }
+        ),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SYNC_FAKE_SECRETS,
+        handle_sync_fake_secrets,
+        schema=vol.Schema({vol.Optional(ATTR_ENTRY_ID): str}),
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,

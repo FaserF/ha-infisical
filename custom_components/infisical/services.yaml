@@ -1,6 +1,6 @@
 get_secret:
   name: Get secret
-  description: Retrieve a secret value from Infisical at runtime (response only, never stored in entity states or Recorder).
+  description: Retrieve a secret value from Infisical at runtime (O(1) cached, response only, never stored in entity states or Recorder).
   fields:
     key:
       name: Secret key
@@ -9,6 +9,13 @@ get_secret:
       example: MQTT_PASSWORD
       selector:
         text:
+    force_refresh:
+      name: Force refresh
+      description: Bypass the in-memory cache and query Infisical live.
+      required: false
+      default: false
+      selector:
+        boolean:
     secret_path:
       name: Secret path
       description: Optional folder path in Infisical (defaults to the configured secret path).
@@ -26,6 +33,61 @@ get_secret:
     entry_id:
       name: Config entry ID
       description: Optional Infisical config entry ID when multiple entries exist.
+      required: false
+      selector:
+        text:
+
+get_secrets:
+  name: Get secrets (batch)
+  description: Batch-resolve multiple secrets from the O(1) in-memory cache with zero Recorder storage.
+  fields:
+    keys:
+      name: Secret keys
+      description: List of Infisical secret keys to resolve.
+      required: true
+      selector:
+        object:
+    defaults:
+      name: Fallback defaults
+      description: Optional mapping of key -> fallback value when missing.
+      required: false
+      selector:
+        object:
+    force_refresh:
+      name: Force refresh
+      description: Bypass the in-memory cache and query Infisical live.
+      required: false
+      default: false
+      selector:
+        boolean:
+    secret_path:
+      name: Secret path
+      description: Optional folder path in Infisical.
+      required: false
+      example: /homeassistant
+      selector:
+        text:
+    environment:
+      name: Environment
+      description: Optional environment slug.
+      required: false
+      example: prod
+      selector:
+        text:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
+      required: false
+      selector:
+        text:
+
+sync_fake_secrets:
+  name: Sync secrets.fake.yaml
+  description: Scan !secret tags across config YAMLs and write deterministic placeholder values to secrets.fake.yaml.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional Infisical config entry ID.
       required: false
       selector:
         text:

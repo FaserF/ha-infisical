@@ -14,6 +14,7 @@ from .const import (
     CONF_CLIENT_SECRET,
     CONF_HOST,
     CONF_PROJECT_ID,
+    CONF_WEBHOOK_MAPPINGS,
     DOMAIN,
     PLATFORMS,
 )
@@ -21,6 +22,11 @@ from .coordinator import InfisicalDataUpdateCoordinator
 from .exceptions import CannotConnect, InfisicalError, InvalidAuth
 from .services import async_register_services, async_unregister_services
 from .webhook import async_register_webhook, async_unregister_webhook
+from .webhook_forwarder import (
+    async_register_dynamic_webhooks,
+    async_unregister_dynamic_webhooks,
+    parse_webhook_mappings,
+)
 
 type InfisicalConfigEntry = ConfigEntry[InfisicalDataUpdateCoordinator]
 
@@ -56,6 +62,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: InfisicalConfigEntry) ->
         coordinator.webhook_active = True
         hass.data.setdefault(_WEBHOOK_STORE, {})[entry.entry_id] = webhook_id
 
+    dyn_mappings = parse_webhook_mappings(entry.options.get(CONF_WEBHOOK_MAPPINGS))
+    if dyn_mappings:
+        await async_register_dynamic_webhooks(hass, entry.entry_id, coordinator, dyn_mappings)
+
     async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
@@ -77,6 +87,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: InfisicalConfigEntry) -
         domain_data.pop(entry.entry_id, None)
         webhook_id = hass.data.get(_WEBHOOK_STORE, {}).pop(entry.entry_id, None)
         async_unregister_webhook(hass, webhook_id)
+        async_unregister_dynamic_webhooks(hass, entry.entry_id)
         if not domain_data:
             async_unregister_services(hass)
     return unload_ok

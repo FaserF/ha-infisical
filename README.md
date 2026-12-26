@@ -77,13 +77,20 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 
 | Service | Response | Description |
 |---|---|---|
-| `infisical.get_secret` | `ONLY` | Fetch a secret value at runtime (never stored in Recorder) |
+| `infisical.get_secret` | `ONLY` | Fetch a secret value at runtime (O(1) cached, never stored in Recorder) |
+| `infisical.get_secrets` | `ONLY` | Batch-resolve multiple secrets from memory cache with defaults (zero Recorder storage) |
 | `infisical.list_keys` | `ONLY` | List secret metadata (keys, versions, timestamps — never values) |
 | `infisical.set_secret` | None | Create or update a secret in Infisical |
 | `infisical.delete_secret` | None | Delete a secret in Infisical |
 | `infisical.sync_now` | Optional | Run immediate sync (supports `dry_run: true`) |
 | `infisical.import_secrets_yaml` | Optional | Bootstrap keys from local `secrets.yaml` to Infisical |
 | `infisical.sync_file` | None | Sync one secret to a validated relative file in `/config/` |
+| `infisical.sync_fake_secrets` | Optional | Scan `!secret` tags and write deterministic `secrets.fake.yaml` |
+
+## Dynamic Secret Webhook Forwarder & Subprocess Store
+
+- Configure `webhook_mappings` (`{alias: infisical_secret_key}`) in entry options to dynamically register secret HA webhooks and fire `infisical_webhook_received` events (`alias`, `method`, `json`, `data`, `query`) with zero tokens in `automations.yaml`.
+- Each sync atomically writes `/config/.storage/infisical_runtime_secrets.json` (`0600`) for zero-leak subprocess secret injection.
 
 ## Security Model
 

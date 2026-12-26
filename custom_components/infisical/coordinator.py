@@ -44,6 +44,7 @@ from .const import (
     STATUS_OK,
     STATUS_RESTART_REQUIRED,
 )
+from .env_runner import async_write_runtime_secrets
 from .exceptions import (
     CannotConnect,
     InfisicalError,
@@ -54,6 +55,7 @@ from .exceptions import (
 from .models import InfisicalCoordinatorData, parse_entry_mappings, parse_file_mappings
 from .sync_engine import (
     DriftReport,
+    SecretItem,
     SyncResult,
     async_compute_drift,
     async_sync_config_entries,
@@ -91,6 +93,7 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         self._auto_sync_override: bool | None = None
         self._restart_required_keys: set[str] = set()
         self._last_sync: datetime | None = None
+        self._secret_cache: dict[tuple[str, str], dict[str, SecretItem]] = {}
 
         interval = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         super().__init__(
@@ -195,9 +198,11 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
         )
 
     async def _fetch_remote_state(self) -> tuple[dict[str, str], int]:
-        """Fetch secrets and child folder count from Infisical."""
+        """Fetch secrets and child folder count from Infisical, refreshing memory cache."""
         items = await self.api.async_list_secrets(self.secret_path, self.environment)
-        remote = {item.key: item.value for item in items if item.key}
+        cache_bucket = {item.key: item for item in items if item.key}
+        self._secret_cache[(self.secret_path, self.environment)] = cache_bucket
+        remote = {key: item.value for key, item in cache_bucket.items()}
         try:
             folders = await self.api.async_list_folders(
                 self.secret_path, self.environment
@@ -207,6 +212,71 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
             _LOGGER.debug("Could not list folders under %s: %s", self.secret_path, err)
             folders_count = 0
         return remote, folders_count
+
+    def update_cached_item(self, item: SecretItem) -> None:
+        """Update one entry inside the in-memory secret cache."""
+        bucket = self._secret_cache.setdefault((item.path, item.environment), {})
+        bucket[item.key] = item
+
+    def remove_cached_item(self, key: str, path: str, environment: str) -> None:
+        """Evict one entry from the in-memory secret cache."""
+        bucket = self._secret_cache.get((path, environment))
+        if bucket:
+            bucket.pop(key, None)
+
+    async def async_get_cached_secret(
+        self,
+        key: str,
+        path: str | None = None,
+        environment: str | None = None,
+        *,
+        force_refresh: bool = False,
+    ) -> SecretItem:
+        """Return secret from O(1) memory cache, falling back to live API or stale cache."""
+        t_path = path or self.secret_path
+        t_env = environment or self.environment
+        bucket = self._secret_cache.get((t_path, t_env))
+        if not force_refresh and bucket and key in bucket:
+            return bucket[key]
+        try:
+            item = await self.api.async_get_secret(key, t_path, t_env)
+            self.update_cached_item(item)
+            return item
+        except (CannotConnect, InfisicalError):
+            if bucket and key in bucket:
+                return bucket[key]
+            raise
+
+    async def async_get_cached_secrets_batch(
+        self,
+        keys: list[str],
+        path: str | None = None,
+        environment: str | None = None,
+        *,
+        defaults: dict[str, str] | None = None,
+        force_refresh: bool = False,
+    ) -> dict[str, object]:
+        """Batch-resolve multiple secrets from memory cache with zero Recorder persistence."""
+        t_path = path or self.secret_path
+        t_env = environment or self.environment
+        if force_refresh or (t_path, t_env) not in self._secret_cache:
+            try:
+                items = await self.api.async_list_secrets(t_path, t_env)
+                self._secret_cache[(t_path, t_env)] = {i.key: i for i in items if i.key}
+            except (CannotConnect, InfisicalError):
+                pass
+        bucket = self._secret_cache.get((t_path, t_env), {})
+        default_map = defaults or {}
+        values: dict[str, str] = {}
+        missing: list[str] = []
+        for k in keys:
+            if k in bucket:
+                values[k] = bucket[k].value
+            elif k in default_map:
+                values[k] = str(default_map[k])
+            else:
+                missing.append(k)
+        return {"values": values, "missing": missing}
 
     async def _fetch_file_secrets(
         self, file_mappings: dict[str, str]
@@ -323,6 +393,9 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
 
         if result.synced_files or result.synced_entries:
             result.changed = True
+
+        if not dry_run:
+            await async_write_runtime_secrets(self.hass, remote)
 
         if not dry_run and result.changed:
             if result.restart_required_keys:

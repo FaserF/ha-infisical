@@ -46,6 +46,7 @@ CONF_AUTO_RESTART_CORE = "auto_restart_core"
 CONF_WEBHOOK_ENABLED = "webhook_enabled"
 CONF_WEBHOOK_ID = "webhook_id"
 CONF_WEBHOOK_SECRET = "webhook_secret"
+CONF_WEBHOOK_MAPPINGS = "webhook_mappings"
 CONF_BACKUP_RETENTION = "backup_retention"
 
 # Files & backups
@@ -82,6 +83,7 @@ PLATFORMS: list[Platform] = [
 # Events
 EVENT_SECRETS_SYNCED = "infisical_secrets_synced"
 EVENT_DRIFT_DETECTED = "infisical_drift_detected"
+EVENT_WEBHOOK_RECEIVED = "infisical_webhook_received"
 
 # Repair issue IDs
 ISSUE_RESTART_REQUIRED = "restart_required"
@@ -97,12 +99,14 @@ SYNC_STATUS_OPTIONS = [STATUS_OK, STATUS_DRIFT, STATUS_ERROR, STATUS_RESTART_REQ
 
 # Service names
 SERVICE_GET_SECRET = "get_secret"
+SERVICE_GET_SECRETS = "get_secrets"
 SERVICE_LIST_KEYS = "list_keys"
 SERVICE_SET_SECRET = "set_secret"
 SERVICE_DELETE_SECRET = "delete_secret"
 SERVICE_SYNC_NOW = "sync_now"
 SERVICE_IMPORT_SECRETS_YAML = "import_secrets_yaml"
 SERVICE_SYNC_FILE = "sync_file"
+SERVICE_SYNC_FAKE_SECRETS = "sync_fake_secrets"
 
 # Webhook headers
 WEBHOOK_SIGNATURE_HEADER = "x-infisical-signature"
