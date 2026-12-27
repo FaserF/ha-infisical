@@ -102,5 +102,5 @@ async def async_sync_fake_secrets(
 ) -> list[str]:
     """Async wrapper generating deterministic secrets.fake.yaml."""
     return await hass.async_add_executor_job(
-        sync_fake_secrets_sync, Path(hass.config.config_dir), filename=filename
+        sync_fake_secrets_sync, Path(hass.config.config_dir), filename
     )
