@@ -18,11 +18,14 @@ from .const import (
     CONF_BACKUP_RETENTION,
     DEFAULT_BACKUP_RETENTION,
     DOMAIN,
+    SERVICE_AUDIT_SECRETS,
+    SERVICE_BULK_MAP_CONFIG_ENTRIES,
     SERVICE_DELETE_SECRET,
     SERVICE_GET_SECRET,
     SERVICE_GET_SECRETS,
     SERVICE_IMPORT_SECRETS_YAML,
     SERVICE_LIST_KEYS,
+    SERVICE_PREVIEW_MIGRATION,
     SERVICE_SET_SECRET,
     SERVICE_SYNC_FAKE_SECRETS,
     SERVICE_SYNC_FILE,
@@ -30,6 +33,11 @@ from .const import (
 )
 from .coordinator import InfisicalDataUpdateCoordinator
 from .env_runner import async_sync_fake_secrets
+from .services_audit import (
+    async_audit_secrets,
+    async_bulk_map_config_entries,
+    async_preview_migration,
+)
 from .sync_engine import async_import_secrets_yaml, async_sync_secret_files
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,6 +81,9 @@ def _all_service_names() -> tuple[str, ...]:
         SERVICE_IMPORT_SECRETS_YAML,
         SERVICE_SYNC_FILE,
         SERVICE_SYNC_FAKE_SECRETS,
+        SERVICE_AUDIT_SECRETS,
+        SERVICE_PREVIEW_MIGRATION,
+        SERVICE_BULK_MAP_CONFIG_ENTRIES,
     )
 
 
@@ -302,6 +313,50 @@ def async_register_services(hass: HomeAssistant) -> None:
             }
         ),
         supports_response=SupportsResponse.OPTIONAL,
+    )
+    async def handle_audit_secrets(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        return await async_audit_secrets(hass, coord)
+
+    async def handle_preview_migration(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        return await async_preview_migration(hass, coord)
+
+    async def handle_bulk_map(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        return await async_bulk_map_config_entries(
+            hass,
+            coord,
+            list(call.data.get("mappings") or []),
+            dry_run=bool(call.data.get(ATTR_DRY_RUN, True)),
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_AUDIT_SECRETS,
+        handle_audit_secrets,
+        schema=vol.Schema({vol.Optional(ATTR_ENTRY_ID): str}),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PREVIEW_MIGRATION,
+        handle_preview_migration,
+        schema=vol.Schema({vol.Optional(ATTR_ENTRY_ID): str}),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_BULK_MAP_CONFIG_ENTRIES,
+        handle_bulk_map,
+        schema=vol.Schema(
+            {
+                vol.Required("mappings"): [dict],
+                vol.Optional(ATTR_DRY_RUN, default=True): bool,
+                vol.Optional(ATTR_ENTRY_ID): str,
+            }
+        ),
+        supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
         DOMAIN,

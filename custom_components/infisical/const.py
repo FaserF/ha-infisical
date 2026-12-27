@@ -48,6 +48,11 @@ CONF_WEBHOOK_ID = "webhook_id"
 CONF_WEBHOOK_SECRET = "webhook_secret"
 CONF_WEBHOOK_MAPPINGS = "webhook_mappings"
 CONF_BACKUP_RETENTION = "backup_retention"
+CONF_ALLOWED_SECRET_KEYS = "allowed_secret_keys"
+CONF_ALLOWED_ENTRY_DOMAINS = "allowed_entry_domains"
+CONF_ALLOWED_ENTRY_FIELDS = "allowed_entry_fields"
+CONF_ALLOWED_FILE_PATHS = "allowed_file_paths"
+CONF_WEBHOOK_REQUIRE_TIMESTAMP = "webhook_require_timestamp"
 
 # Files & backups
 SECRETS_FILENAME = "secrets.yaml"
@@ -107,6 +112,11 @@ SERVICE_SYNC_NOW = "sync_now"
 SERVICE_IMPORT_SECRETS_YAML = "import_secrets_yaml"
 SERVICE_SYNC_FILE = "sync_file"
 SERVICE_SYNC_FAKE_SECRETS = "sync_fake_secrets"
+SERVICE_AUDIT_SECRETS = "audit_secrets"
+SERVICE_PREVIEW_MIGRATION = "preview_migration"
+SERVICE_BULK_MAP_CONFIG_ENTRIES = "bulk_map_config_entries"
 
 # Webhook headers
 WEBHOOK_SIGNATURE_HEADER = "x-infisical-signature"
+WEBHOOK_TIMESTAMP_HEADER = "x-infisical-timestamp"
+WEBHOOK_NONCE_HEADER = "x-infisical-nonce"

@@ -296,3 +296,45 @@ sync_file:
       required: false
       selector:
         text:
+
+audit_secrets:
+  name: Audit secrets
+  description: Run a value-free security and drift audit across YAML !secret references, hardcoded suspects, drifted keys, and secret file permissions.
+  fields:
+    entry_id:
+      name: Entry ID
+      description: Optional Infisical config entry ID.
+      selector:
+        text:
+
+preview_migration:
+  name: Preview migration
+  description: Dry-run preview listing local secrets missing in Infisical and configured file/entry mappings without modifying any files or entries.
+  fields:
+    entry_id:
+      name: Entry ID
+      description: Optional Infisical config entry ID.
+      selector:
+        text:
+
+bulk_map_config_entries:
+  name: Bulk map config entries
+  description: Apply multiple allowlist-checked Infisical-to-ConfigEntry secret mappings via official Home Assistant APIs (defaults to dry_run=true).
+  fields:
+    mappings:
+      name: Mappings
+      description: List of mapping objects with secret_key, domain, field, optional entry_id, and target (data or options).
+      required: true
+      selector:
+        object:
+    dry_run:
+      name: Dry run
+      description: Preview planned changes without updating config entries.
+      default: true
+      selector:
+        boolean:
+    entry_id:
+      name: Entry ID
+      description: Optional Infisical config entry ID.
+      selector:
+        text:
