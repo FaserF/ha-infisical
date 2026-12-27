@@ -9,7 +9,7 @@
 
 Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** for your Home Assistant secrets — powered by the official `infisicalsdk` Python SDK.
 
-## Features
+## ✨ Features
 
 - **Strict Pull SSoT Sync to `secrets.yaml`**: Atomic writes (`tempfile` + `chmod 0600` + `os.replace`), SHA-256 value-free diffing, timestamped backups with retention pruning, and optional preservation of unmanaged local keys.
 - **Secret File Sync**: Map Infisical secrets (e.g., `SERVICE_ACCOUNT.json`, certificates, keys) directly to validated relative paths inside `/config/` with anti-traversal protection and `0600` permissions.
@@ -35,7 +35,7 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 2. Restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
-## Setup
+## ⚙️ Setup
 
 ### 1. Create an Infisical Machine Identity (Recommended)
 
@@ -49,7 +49,7 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 2. Enter your Infisical URL (`https://app.infisical.com` or your self-hosted URL), authentication method (`universal_auth` or `access_token`), credentials, project ID, environment, and secret folder path.
 3. To bootstrap existing `secrets.yaml` entries into Infisical, call `infisical.import_secrets_yaml` (defaults to `overwrite: false`).
 
-## Entities (Metadata Only)
+## 📊 Entities (Metadata Only)
 
 | Platform | Entity | Description |
 |---|---|---|
@@ -73,7 +73,7 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 | Button | `reload_yaml` | Trigger safe YAML reloads |
 | Switch | `auto_sync_enabled` | Pause or resume automatic synchronization |
 
-## Services
+## 🛠️ Services
 
 | Service | Response | Description |
 |---|---|---|
@@ -87,12 +87,12 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 | `infisical.sync_file` | None | Sync one secret to a validated relative file in `/config/` |
 | `infisical.sync_fake_secrets` | Optional | Scan `!secret` tags and write deterministic `secrets.fake.yaml` |
 
-## Dynamic Secret Webhook Forwarder & Subprocess Store
+## 🔗 Dynamic Secret Webhook Forwarder & Subprocess Store
 
 - Configure `webhook_mappings` (`{alias: infisical_secret_key}`) in entry options to dynamically register secret HA webhooks and fire `infisical_webhook_received` events (`alias`, `method`, `json`, `data`, `query`) with zero tokens in `automations.yaml`.
 - Each sync atomically writes `/config/.storage/infisical_runtime_secrets.json` (`0600`) for zero-leak subprocess secret injection.
 
-## Security Model
+## 🔒 Security Model
 
 - Plaintext secrets are **never** written to entity states, entity attributes, Home Assistant events, logs, or diagnostics.
 - Runtime retrieval uses `SupportsResponse.ONLY` so values stay out of the Recorder database.
@@ -100,12 +100,12 @@ Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** 
 - File sync targets are strictly validated against `hass.config.config_dir` to block path traversal.
 - Optional webhooks validate HMAC-SHA256 signatures via `hmac.compare_digest`.
 
-## Troubleshooting
+## 🔧 Troubleshooting
 
 - **Auth errors / Re-authentication prompt**: Rotate your Universal Auth client secret or access token in Infisical and complete the re-authentication flow in **Settings** → **Devices & Services**.
 - **Restart required repair issue**: Keys matching `recorder_db_url`, `db_url`, `http_*`, `ssl_*`, or `google_assistant_*` are parsed only at boot. Restart Home Assistant Core to apply them.
 
-## Removal
+## 🗑️ Removal
 
 1. Go to **Settings** → **Devices & Services** → **Infisical** → **⋮** → **Delete**.
 2. Optionally remove `custom_components/infisical/` and restart Home Assistant. Your existing `secrets.yaml` and backups in `.infisical_backups/` remain untouched.
