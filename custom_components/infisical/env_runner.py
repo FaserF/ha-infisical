@@ -72,7 +72,7 @@ def _dummy_value_for_key(key: str) -> str:
     return f"dummy_{low}"
 
 
-def sync_fake_secrets_sync(config_dir: Path, *, filename: str = "secrets.fake.yaml") -> list[str]:
+def sync_fake_secrets_sync(config_dir: Path, filename: str = "secrets.fake.yaml") -> list[str]:
     """Scan !secret tags across config YAMLs and write deterministic secrets.fake.yaml."""
     keys: set[str] = set()
     for yp in sorted(config_dir.rglob("*.yaml")):
