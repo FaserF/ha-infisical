@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "button": {
+      "sync_now": { "default": "mdi:sync" },
+      "check_drift": { "default": "mdi:file-compare" },
+      "reload_yaml": { "default": "mdi:reload" }
+    },
+    "switch": {
+      "auto_sync_enabled": { "default": "mdi:autorenew" }
+    },
+    "update": {
+      "update": { "default": "mdi:package-up" }
+    }
+  }
+}
