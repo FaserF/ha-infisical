@@ -33,8 +33,6 @@ Single Source of Truth secret sync and runtime access for Home Assistant via Inf
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
-<!-- ha-marketplace:exclude-end -->
-
 Make **Infisical** (Cloud or Self-Hosted) the **Single Source of Truth (SSoT)** for your Home Assistant secrets — powered by the official `infisicalsdk` Python SDK.
 
 ## ✨ Features
