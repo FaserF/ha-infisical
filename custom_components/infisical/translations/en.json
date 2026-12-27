@@ -98,7 +98,8 @@
           "webhook_id": "Webhook ID",
           "webhook_secret": "Webhook HMAC secret (optional)",
           "webhook_mappings": "Dynamic webhook mappings (JSON object: alias -> secret_key)",
-          "backup_retention": "Backup retention count"
+          "backup_retention": "Backup retention count",
+          "auto_detect_unmanaged_secrets": "Auto-detect unmanaged credentials"
         },
         "data_description": {
           "scan_interval": "How often to poll Infisical for changes, in seconds (30 to 86400).",
@@ -114,7 +115,8 @@
           "webhook_id": "Custom webhook ID; leave blank to auto-generate a cryptographically random ID when enabled.",
           "webhook_secret": "Optional HMAC-SHA256 signing secret used to verify incoming x-infisical-signature headers.",
           "webhook_mappings": "JSON object mapping internal event aliases to Infisical secret keys containing webhook IDs.",
-          "backup_retention": "Number of timestamped 0600 backup files to keep in .infisical_backups (0 disables backups)."
+          "backup_retention": "Number of timestamped 0600 backup files to keep in .infisical_backups (0 disables backups).",
+          "auto_detect_unmanaged_secrets": "Create value-free Repairs when secrets.yaml, config entries, or YAML files contain credentials not yet managed by Infisical."
         }
       }
     },
@@ -216,6 +218,29 @@
     "sync_error": {
       "title": "Infisical secret sync failed",
       "description": "Synchronization failed: {error}. Check your mappings, permissions, and Home Assistant logs."
+    },
+    "unmanaged_credentials_detected": {
+      "title": "{count} unmanaged credentials detected",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Sync unmanaged credentials to Infisical",
+            "description": "Detected {count} credentials not yet managed by Infisical. Select entries and choose an action (plaintext values are never shown).",
+            "data": {
+              "selected_credentials": "Credentials",
+              "action": "Action"
+            },
+            "data_description": {
+              "selected_credentials": "Select the detected credential entries to process.",
+              "action": "Sync and bind mappings, sync only, permanently ignore, or snooze for 7 days."
+            }
+          }
+        }
+      }
+    },
+    "hardcoded_yaml_credentials": {
+      "title": "{count} possible hardcoded credentials in YAML",
+      "description": "Review these file:line locations (no values shown): {locations}. Move them to !secret and Infisical."
     }
   }
 }

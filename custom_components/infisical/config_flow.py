@@ -376,6 +376,10 @@ class InfisicalOptionsFlow(OptionsFlow):
                     CONF_PRESERVE_UNMANAGED,
                     default=bool(current.get(CONF_PRESERVE_UNMANAGED, True)),
                 ): bool,
+                vol.Optional(
+                    "auto_detect_unmanaged_secrets",
+                    default=bool(current.get("auto_detect_unmanaged_secrets", True)),
+                ): bool,
                 vol.Required(
                     CONF_FILES_SECRET_PATH,
                     default=str(

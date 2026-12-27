@@ -54,6 +54,13 @@ CONF_ALLOWED_ENTRY_FIELDS = "allowed_entry_fields"
 CONF_ALLOWED_FILE_PATHS = "allowed_file_paths"
 CONF_WEBHOOK_REQUIRE_TIMESTAMP = "webhook_require_timestamp"
 
+# Unmanaged credential auto-detection
+CONF_AUTO_DETECT_UNMANAGED_SECRETS = "auto_detect_unmanaged_secrets"
+CONF_IGNORED_UNMANAGED_CREDENTIALS = "ignored_unmanaged_credentials"
+CONF_UNMANAGED_SNOOZED_UNTIL = "unmanaged_snoozed_until"
+ISSUE_UNMANAGED_CREDENTIALS_PREFIX = "unmanaged_credentials_detected_"
+ISSUE_HARDCODED_YAML_PREFIX = "hardcoded_yaml_credentials_"
+
 # Files & backups
 SECRETS_FILENAME = "secrets.yaml"
 BACKUP_DIR_NAME = ".infisical_backups"

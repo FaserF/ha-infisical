@@ -446,9 +446,24 @@ class InfisicalDataUpdateCoordinator(DataUpdateCoordinator[InfisicalCoordinatorD
                 self.hass, remote, preserve_unmanaged=preserve_unmanaged
             )
 
+        await self._async_check_unmanaged_credentials(set(remote.keys()))
+
         return self._build_snapshot(
             remote_count=len(remote),
             folders_count=folders_count,
             drift=drift,
             sync_error=sync_error,
+        )
+
+    async def _async_check_unmanaged_credentials(self, remote_keys: set[str]) -> None:
+        """Periodically surface value-free Repairs for unmanaged credentials."""
+        from .repairs_flow import async_sync_unmanaged_credential_repairs
+
+        last_scan = getattr(self, "_last_unmanaged_scan", None)
+        now = datetime.now(UTC)
+        if last_scan is not None and (now - last_scan).total_seconds() < 1800:
+            return
+        self._last_unmanaged_scan = now
+        await async_sync_unmanaged_credential_repairs(
+            self.hass, self.entry, remote_keys
         )

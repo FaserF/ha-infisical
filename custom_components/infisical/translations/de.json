@@ -98,7 +98,8 @@
           "webhook_id": "Webhook-ID",
           "webhook_secret": "Webhook-HMAC-Secret (optional)",
           "webhook_mappings": "Dynamische Webhook-Mappings (JSON-Objekt: Alias -> Secret-Key)",
-          "backup_retention": "Anzahl aufzubewahrender Backups"
+          "backup_retention": "Anzahl aufzubewahrender Backups",
+          "auto_detect_unmanaged_secrets": "Nicht verwaltete Zugangsdaten automatisch erkennen"
         },
         "data_description": {
           "scan_interval": "Wie oft Infisical auf Änderungen geprüft wird, in Sekunden (30 bis 86400).",
@@ -114,7 +115,8 @@
           "webhook_id": "Benutzerdefinierte Webhook-ID; leer lassen, um automatisch eine zufällige ID zu erzeugen.",
           "webhook_secret": "Optionales HMAC-SHA256-Secret zur Prüfung des x-infisical-signature-Headers.",
           "webhook_mappings": "JSON-Objekt, das interne Event-Aliase Infisical-Secret-Keys mit Webhook-IDs zuordnet.",
-          "backup_retention": "Anzahl zeitgestempelter 0600-Backups in .infisical_backups (0 deaktiviert Backups)."
+          "backup_retention": "Anzahl zeitgestempelter 0600-Backups in .infisical_backups (0 deaktiviert Backups).",
+          "auto_detect_unmanaged_secrets": "Erstellt Reparatur-Hinweise (ohne Klartextwerte), wenn secrets.yaml, Config-Entries oder YAML-Dateien nicht über Infisical verwaltete Zugangsdaten enthalten."
         }
       }
     },
@@ -216,6 +218,29 @@
     "sync_error": {
       "title": "Infisical-Secret-Sync fehlgeschlagen",
       "description": "Synchronisation fehlgeschlagen: {error}. Prüfe Mappings, Berechtigungen und Logs."
+    },
+    "unmanaged_credentials_detected": {
+      "title": "{count} nicht verwaltete Zugangsdaten erkannt",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Nicht verwaltete Zugangsdaten synchronisieren",
+            "description": "Es wurden {count} nicht über Infisical verwaltete Zugangsdaten gefunden. Wähle die gewünschten Einträge und eine Aktion aus (es werden niemals Klartextwerte angezeigt).",
+            "data": {
+              "selected_credentials": "Zugangsdaten",
+              "action": "Aktion"
+            },
+            "data_description": {
+              "selected_credentials": "Wähle die zu verarbeitenden Einträge aus.",
+              "action": "Synchronisieren & verknüpfen, nur synchronisieren, dauerhaft ignorieren oder 7 Tage pausieren."
+            }
+          }
+        }
+      }
+    },
+    "hardcoded_yaml_credentials": {
+      "title": "{count} mögliche Klartext-Zugangsdaten in YAML",
+      "description": "Prüfe folgende Stellen (nur Datei:Zeile): {locations}. Verschiebe sie nach !secret und Infisical."
     }
   }
 }
