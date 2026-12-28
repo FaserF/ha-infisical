@@ -1,3 +1,5 @@
+faserf-update-core @ https://github.com/FaserF/repo-template/releases/download/v12.5.3/faserf_update_core-12.5.3-py3-none-any.whl
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v12.5.3/faserf_ha_templates-12.5.3-py3-none-any.whl
 infisicalsdk==1.4.1
 PyYAML>=6.0
 voluptuous>=0.15
