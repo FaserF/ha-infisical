@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Infisical",
-        "description": "Configure your Infisical instance (Cloud or Self-Hosted) as Home Assistant's Single Source of Truth for secrets.",
+        "description": "{start_banner}\n\nConfigure your Infisical instance (Cloud or Self-Hosted) as Home Assistant's Single Source of Truth for secrets.",
         "data": {
           "host": "Infisical URL",
           "auth_method": "Authentication method",
@@ -64,6 +64,15 @@
           "client_secret": "Updated Client Secret for your Infisical Machine Identity.",
           "access_token": "Updated Infisical Access or Service Token."
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Optional Community Support",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing",
+          "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+          "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        }
       }
     },
     "error": {
@@ -71,12 +80,26 @@
       "invalid_auth": "Invalid authentication credentials or insufficient permissions.",
       "missing_credentials": "Please provide credentials matching the selected authentication method.",
       "invalid_json": "Invalid JSON format.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search."
     },
     "abort": {
       "already_configured": "This Infisical project, environment, and path is already configured.",
       "reauth_successful": "Re-authentication with Infisical succeeded.",
-      "reconfigure_successful": "Infisical configuration updated successfully."
+      "reconfigure_successful": "Infisical configuration updated successfully.",
+      "single_instance_allowed": "Only a single instance is supported.",
+      "unknown": "Unexpected error occurred."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "options": {
@@ -117,6 +140,15 @@
           "webhook_mappings": "JSON object mapping internal event aliases to Infisical secret keys containing webhook IDs.",
           "backup_retention": "Number of timestamped 0600 backup files to keep in .infisical_backups (0 disables backups).",
           "auto_detect_unmanaged_secrets": "Create value-free Repairs when secrets.yaml, config entries, or YAML files contain credentials not yet managed by Infisical."
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     },
@@ -241,6 +273,10 @@
     "hardcoded_yaml_credentials": {
       "title": "{count} possible hardcoded credentials in YAML",
       "description": "Review these file:line locations (no values shown): {locations}. Move them to !secret and Infisical."
+    },
+    "addon_stopped": {
+      "title": "Paired add-on {addon_name} is {state}",
+      "description": "The paired Home Assistant add-on **{addon_name}** (`{addon_slug}`) is currently **{state}**. This integration stays configured safely and resumes automatically once the add-on is started in **Settings → Add-ons**."
     }
   }
 }
