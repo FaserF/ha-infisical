@@ -164,7 +164,7 @@ async def test_webhook_hmac_verification(fake_hass, fake_sdk):
     assert verify_webhook_signature(body, f"sha256={sig}", secret) is True
     assert verify_webhook_signature(body, "bad-sig", secret) is False
     assert verify_webhook_signature(body, None, secret) is False
-    assert verify_webhook_signature(body, None, "") is True
+    assert verify_webhook_signature(body, None, "") is False
 
     entry = _entry(**{CONF_WEBHOOK_SECRET: secret})
 

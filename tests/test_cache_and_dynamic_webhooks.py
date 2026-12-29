@@ -51,9 +51,9 @@ class _DummyApi:
 
 @pytest.mark.asyncio
 async def test_cached_secret_and_batch_service(fake_hass) -> None:
-    from homeassistant.config_entries import ConfigEntry
+    from types import SimpleNamespace
 
-    fake_entry = ConfigEntry(entry_id="e1", data={"environment": "prod", "secret_path": "/"})
+    fake_entry = SimpleNamespace(entry_id="e1", data={"environment": "prod", "secret_path": "/"}, options={})
     api = _DummyApi()
     coord = InfisicalDataUpdateCoordinator(fake_hass, fake_entry, api)
     await coord._fetch_remote_state()
@@ -78,9 +78,9 @@ async def test_cached_secret_and_batch_service(fake_hass) -> None:
 
 @pytest.mark.asyncio
 async def test_dynamic_webhook_forwarder(fake_hass, monkeypatch) -> None:
-    from homeassistant.config_entries import ConfigEntry
+    from types import SimpleNamespace
 
-    fake_entry = ConfigEntry(entry_id="e1", data={"environment": "prod", "secret_path": "/"})
+    fake_entry = SimpleNamespace(entry_id="e1", data={"environment": "prod", "secret_path": "/"}, options={})
     api = _DummyApi()
     coord = InfisicalDataUpdateCoordinator(fake_hass, fake_entry, api)
     await coord._fetch_remote_state()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components.infisical.config_flow import (
@@ -154,10 +155,8 @@ async def test_options_flow_validation_and_webhook_id_generation(fake_hass):
     opt.hass = fake_hass
     opt.handler = entry.entry_id  # type: ignore[attr-defined]
     opt._config_entry = entry  # type: ignore[attr-defined]
-    try:
+    with contextlib.suppress(AttributeError):
         opt.config_entry = entry
-    except AttributeError:
-        pass
 
     form = await opt.async_step_init(None)
     assert form["type"] == "form"
@@ -229,9 +228,12 @@ async def test_reconfigure_flow_preserves_blank_secret(fake_hass):
     async def _fake_validate(_hass, data):
         captured.append(dict(data))
 
-    with patch(
-        "custom_components.infisical.config_flow._validate_connection",
-        side_effect=_fake_validate,
+    with (
+        patch(
+            "custom_components.infisical.config_flow._validate_connection",
+            side_effect=_fake_validate,
+        ),
+        patch("homeassistant.config_entries.report_usage"),
     ):
         res = await flow.async_step_reconfigure(
             _base_user_input(
@@ -253,11 +255,6 @@ async def test_options_flow_webhook_mappings_validation(fake_hass):
     opt = InfisicalOptionsFlow()
     opt.hass = fake_hass
     opt._config_entry = entry  # type: ignore[attr-defined]
-    try:
-        opt.config_entry = entry
-    except AttributeError:
-        pass
-
     base_opts = {
         CONF_SCAN_INTERVAL: 300,
         CONF_AUTO_SYNC: True,
@@ -273,11 +270,14 @@ async def test_options_flow_webhook_mappings_validation(fake_hass):
         CONF_WEBHOOK_SECRET: "",
         CONF_BACKUP_RETENTION: 10,
     }
-    bad = await opt.async_step_init({**base_opts, CONF_WEBHOOK_MAPPINGS: "[]"})
-    assert bad["errors"][CONF_WEBHOOK_MAPPINGS] == "invalid_json"
+    with patch.object(
+        type(opt), "config_entry", new_callable=lambda: property(lambda _self: entry)
+    ):
+        bad = await opt.async_step_init({**base_opts, CONF_WEBHOOK_MAPPINGS: "[]"})
+        assert bad["errors"][CONF_WEBHOOK_MAPPINGS] == "invalid_json"
 
-    ok = await opt.async_step_init(
-        {**base_opts, CONF_WEBHOOK_MAPPINGS: '{"voip": "WH_VOIP"}'}
-    )
+        ok = await opt.async_step_init(
+            {**base_opts, CONF_WEBHOOK_MAPPINGS: '{"voip": "WH_VOIP"}'}
+        )
     assert ok["type"] == "create_entry"
     assert ok["data"][CONF_WEBHOOK_MAPPINGS] == '{"voip": "WH_VOIP"}'
