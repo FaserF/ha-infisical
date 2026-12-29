@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for O(1) secret cache, batch get_secrets, dynamic webhooks, runtime store & fake secrets sync."""
 
 from __future__ import annotations

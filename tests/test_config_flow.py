@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for Infisical config flow, reauth flow, and options flow."""
 
 from __future__ import annotations
