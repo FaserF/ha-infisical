@@ -54,7 +54,12 @@ class _DummyApi:
 async def test_cached_secret_and_batch_service(fake_hass) -> None:
     from types import SimpleNamespace
 
-    fake_entry = SimpleNamespace(entry_id="e1", data={"environment": "prod", "secret_path": "/"}, options={})
+    fake_entry = SimpleNamespace(
+        entry_id="e1",
+        data={"environment": "prod", "secret_path": "/"},
+        options={},
+        async_on_unload=lambda _fn: None,
+    )
     api = _DummyApi()
     coord = InfisicalDataUpdateCoordinator(fake_hass, fake_entry, api)
     await coord._fetch_remote_state()
@@ -81,7 +86,12 @@ async def test_cached_secret_and_batch_service(fake_hass) -> None:
 async def test_dynamic_webhook_forwarder(fake_hass, monkeypatch) -> None:
     from types import SimpleNamespace
 
-    fake_entry = SimpleNamespace(entry_id="e1", data={"environment": "prod", "secret_path": "/"}, options={})
+    fake_entry = SimpleNamespace(
+        entry_id="e1",
+        data={"environment": "prod", "secret_path": "/"},
+        options={},
+        async_on_unload=lambda _fn: None,
+    )
     api = _DummyApi()
     coord = InfisicalDataUpdateCoordinator(fake_hass, fake_entry, api)
     await coord._fetch_remote_state()
