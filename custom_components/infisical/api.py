@@ -193,7 +193,7 @@ class InfisicalApiClient:
         secret_path: str,
         environment: str,
         *,
-        expand_references: bool = False,
+        expand_references: bool = True,
         include_imports: bool = False,
     ) -> list[SecretItem]:
         """List secrets at the given path and environment."""
